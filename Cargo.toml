@@ -15,7 +15,7 @@ members = [
 
 [workspace.package]
 edition = "2024"
-version = "0.4.0"
+version = "0.5.0"
 rust-version = "1.97"
 license = "MIT"
 repository = "https://github.com/borolgs/vixen"

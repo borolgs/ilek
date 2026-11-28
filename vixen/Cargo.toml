@@ -27,8 +27,8 @@ basecoatui = []
 testing = ["dep:scraper"]
 
 [dependencies]
-axum-vixen-macros = { path = "../vixen-macros", version = "0.4.0" }
-axum-vixen-bundler = { path = "../vixen-bundler", version = "0.4.0" }
+axum-vixen-macros = { path = "../vixen-macros", version = "0.5.0" }
+axum-vixen-bundler = { path = "../vixen-bundler", version = "0.5.0" }
 
 axum-extra = { workspace = true }
 maud = { workspace = true }
