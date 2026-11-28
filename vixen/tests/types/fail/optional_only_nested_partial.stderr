@@ -1,0 +1,11 @@
+error[E0599]: no method named `into_response` found for struct `HxPartial<S, M>` in the current scope
+ --> tests/types/fail/optional_only_nested_partial.rs:5:70
+  |
+5 |     let _ = partial!(Some(partial!("#status" => html! { "saved" }))).into_response();
+  |                                                                      ^^^^^^^^^^^^^ method not found in `HxPartial`
+
+error[E0599]: no method named `into_response` found for struct `HxPartial<S, M>` in the current scope
+ --> tests/types/fail/optional_only_nested_partial.rs:6:49
+  |
+6 |     let _ = partial!(None::<HxPartialResponse>).into_response();
+  |                                                 ^^^^^^^^^^^^^ method not found in `HxPartial`

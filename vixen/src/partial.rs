@@ -408,7 +408,7 @@ impl<S, M> HxPartial<S, M> {
     /// Appends another response's targeted parts and events in order.
     ///
     /// Keeps this response's main body and status; `other`'s status is ignored.
-    pub fn extend(mut self, other: HxPartial<Filled, NoMain>) -> Self {
+    pub fn extend(mut self, other: HxPartial<Filled, NoMain>) -> HxPartial<Filled, M> {
         for event in other.state.events {
             self.state.events.push(event);
         }
@@ -417,7 +417,7 @@ impl<S, M> HxPartial<S, M> {
             self.state.parts.push(part);
         }
 
-        self
+        self.cast()
     }
 }
 
@@ -544,9 +544,9 @@ impl PartialEntry for Option<StatusCode> {
 }
 
 impl PartialEntry for HxPartial<Filled> {
-    type State<S> = S;
+    type State<S> = Filled;
 
-    fn add_to<S, M>(self, partial: HxPartial<S, M>) -> HxPartial<S, M> {
+    fn add_to<S, M>(self, partial: HxPartial<S, M>) -> HxPartial<Filled, M> {
         partial.extend(self)
     }
 }
@@ -556,7 +556,7 @@ impl PartialEntry for Option<HxPartial<Filled>> {
 
     fn add_to<S, M>(self, partial: HxPartial<S, M>) -> HxPartial<S, M> {
         if let Some(other) = self {
-            return partial.extend(other);
+            return partial.extend(other).cast();
         }
 
         partial
@@ -636,6 +636,7 @@ macro_rules! partial {
 
 #[cfg(test)]
 mod tests {
+    use axum::body::to_bytes;
     use serde_json::{Value, json};
 
     use super::*;
@@ -771,6 +772,75 @@ mod tests {
 
         let response = partial!(Some(StatusCode::NOT_FOUND), toast()).into_response();
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn nested_partials_fill_an_empty_builder() {
+        let nested = || partial!(StatusCode::CREATED, "#status" => html! { "saved" });
+        for response in [partial!(nested()), HxPartial::new().extend(nested())] {
+            let response = response.into_response();
+            assert_eq!(response.status(), StatusCode::OK);
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            assert_eq!(
+                body.as_ref(),
+                br##"<hx-partial hx-target="#status">saved</hx-partial>"##
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn nested_partials_preserve_outer_response_and_order() {
+        let outer = || {
+            partial!(
+                _ => html! { "main" },
+                StatusCode::BAD_REQUEST,
+                "#before" => html! { "before" },
+                HxEvent::new_with_data("changed", 0).unwrap(),
+            )
+        };
+        let nested = || {
+            partial!(
+                StatusCode::CREATED,
+                "#nested" => html! { "nested" },
+                HxEvent::new_with_data("changed", 1).unwrap(),
+            )
+        };
+        for (response, present) in [
+            (outer().entry(nested()), true),
+            (outer().entry(Some(nested())), true),
+            (outer().entry(None::<HxPartialResponse>), false),
+        ] {
+            let response = response
+                .target("#after", html! { "after" })
+                .event("after")
+                .into_response();
+            assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+            let events: Value =
+                serde_json::from_slice(response.headers()[HX_TRIGGER].as_bytes()).unwrap();
+            assert_eq!(
+                events,
+                json!({ "changed": i32::from(present), "after": null })
+            );
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            let nested = if present {
+                r##"<hx-partial hx-target="#nested">nested</hx-partial>"##
+            } else {
+                ""
+            };
+            assert_eq!(
+                body.as_ref(),
+                format!(
+                    concat!(
+                        "main",
+                        r##"<hx-partial hx-target="#before">before</hx-partial>"##,
+                        "{}",
+                        r##"<hx-partial hx-target="#after">after</hx-partial>"##,
+                    ),
+                    nested
+                )
+                .as_bytes()
+            );
+        }
     }
 
     #[test]
