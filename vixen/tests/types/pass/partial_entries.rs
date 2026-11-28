@@ -36,7 +36,7 @@ fn main() {
     let _ = partial!(toast(), ("#rows", SwapOption::AfterEnd) => rows());
     let _ = partial!((toast()), "#rows" => rows());
 
-    // Events and `None` do not count as response content.
+    // Events fill the response; optional parts preserve its state.
     let _: HxPartialResponse = partial!(HxEvent::new("saved"), toast(), None::<Part>);
     let _ = partial!(_ => rows(), Some(toast()), HxEvent::new("saved"));
     let _: HxPartialResponse = HxPartial::new().event("saved").entry(toast());

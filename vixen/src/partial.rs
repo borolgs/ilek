@@ -1,11 +1,14 @@
 use std::marker::PhantomData;
 
-use axum::{http::StatusCode, response::IntoResponse};
+use axum::{
+    http::{HeaderValue, StatusCode},
+    response::IntoResponse,
+};
 use maud::{Markup, Render, html};
 
 use crate::{
     Id,
-    hx::{HX_TRIGGER, HxEvent, SwapOption, trigger_header},
+    hx::{HX_RESWAP, HX_TRIGGER, HxEvent, SwapOption, trigger_header},
 };
 
 /// An htmx response containing an optional swap for the request target,
@@ -37,21 +40,21 @@ use crate::{
 ///
 /// # Type state
 ///
-/// `S` tracks whether the response contains markup; events do not count. `M`
-/// tracks whether the main body is set. The marker types are exported from
+/// `S` tracks whether content or an event has been added. `M` tracks whether
+/// the main body is set. The marker types are exported from
 /// [`markers`](crate::markers). Only `HxPartial<Filled, M>` implements
 /// `IntoResponse`, and [`main`](HxPartial::main) is available only while `M` is
 /// [`NoMain`]. Empty responses and a second main body therefore fail to compile.
 ///
 /// Use [`HxPartialResponse`] when a handler needs a concrete return type for a
-/// response with targeted parts only.
+/// response with targeted parts or events, but no main body.
 pub struct HxPartial<S = Empty, M = NoMain> {
     state: State,
     _state: PhantomData<fn() -> (S, M)>,
 }
 
-/// A concrete handler return type for one or more targeted parts with no main
-/// body. The response can also trigger events.
+/// A concrete handler return type for targeted parts or events with no main
+/// body. Event-only responses leave the request target untouched.
 ///
 /// A [`Part`] converts directly into this type, so a branch can end in
 /// `.into()`:
@@ -68,9 +71,9 @@ pub struct HxPartial<S = Empty, M = NoMain> {
 /// `HxPartial<Filled, HasMain>`; it is usually returned as `impl IntoResponse`.
 pub type HxPartialResponse = HxPartial<Filled>;
 
-/// Type state before any content has been added.
+/// Type state before any content or event has been added.
 pub struct Empty;
-/// Type state after at least one piece of content has been added.
+/// Type state after content or an event has been added.
 pub struct Filled;
 
 /// Type state before the main body has been set.
@@ -304,7 +307,7 @@ impl<S, M> HxPartial<S, M> {
 }
 
 impl HxPartial<Empty, NoMain> {
-    /// Creates an empty builder. Add a main body or part before returning it.
+    /// Creates an empty builder. Add content or an event before returning it.
     pub fn new() -> Self {
         HxPartial {
             state: State {
@@ -380,22 +383,24 @@ impl<S, M> HxPartial<S, M> {
     /// Adds an event to the response's `HX-Trigger` header.
     ///
     /// Payloads are preserved. Missing data is sent as JSON `null`; this
-    /// requires htmx 4.0.1 or later.
+    /// requires htmx 4.0.1 or later. An event makes the builder returnable even
+    /// without markup. Event-only responses have an empty body and set
+    /// `HX-Reswap: none` to leave the request target untouched. The status
+    /// remains `200 OK` unless explicitly set with [`status`](Self::status).
     ///
     /// ```
-    /// use axum::response::IntoResponse;
-    /// use vixen::{HxPartial, maud::html};
+    /// use axum::{http::StatusCode, response::IntoResponse};
+    /// use vixen::HxPartial;
     ///
-    /// let response = HxPartial::new()
-    ///     .target("#status", html! { "saved" })
-    ///     .event("todos:refresh")
-    ///     .into_response();
+    /// let response = HxPartial::new().event("todos:refresh").into_response();
     ///
+    /// assert_eq!(response.status(), StatusCode::OK);
+    /// assert_eq!(response.headers()["hx-reswap"], "none");
     /// assert_eq!(response.headers()["hx-trigger"], r#"{"todos:refresh":null}"#);
     /// ```
-    pub fn event(mut self, event: impl Into<HxEvent>) -> Self {
+    pub fn event(mut self, event: impl Into<HxEvent>) -> HxPartial<Filled, M> {
         self.state.events.push(event.into());
-        self
+        self.cast()
     }
 
     /// Sets the response status; htmx 4 swaps 4xx/5xx too, so an error partial
@@ -424,7 +429,8 @@ impl<S, M> HxPartial<S, M> {
 impl<M> HxPartial<Filled, M> {
     /// Renders the main body first, followed by one `<hx-partial>` block per
     /// part in insertion order. Converting the value into a response adds the
-    /// events to `HX-Trigger`.
+    /// events to `HX-Trigger`. An event-only response renders as empty markup;
+    /// use `IntoResponse` to send its headers and suppress the target swap.
     pub fn render(self) -> Markup {
         html! {
             @if let Some(main) = self.state.main {
@@ -448,9 +454,17 @@ impl<M> IntoResponse for HxPartial<Filled, M> {
                 return (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()).into_response();
             }
         };
+        let event_only =
+            trigger.is_some() && self.state.main.is_none() && self.state.parts.is_empty();
         let mut response = (self.state.status, self.render()).into_response();
         if let Some(value) = trigger {
             response.headers_mut().insert(HX_TRIGGER, value);
+        }
+        if event_only {
+            // An empty body alone can clear or delete the request target.
+            response
+                .headers_mut()
+                .insert(HX_RESWAP, HeaderValue::from_static("none"));
         }
         response
     }
@@ -459,7 +473,7 @@ impl<M> IntoResponse for HxPartial<Filled, M> {
 /// A type accepted by [`partial!`](crate::partial!) without `=>`.
 pub trait PartialEntry {
     /// The content state after adding this entry. Use [`Filled`] when the entry
-    /// always adds markup; events and optional parts preserve `S`.
+    /// adds content or an event; optional entries and statuses preserve `S`.
     type State<S>;
 
     /// Adds this entry to a partial response.
@@ -517,9 +531,9 @@ impl<T: Id> PartialEntry for Option<Fragment<T>> {
 }
 
 impl PartialEntry for HxEvent {
-    type State<S> = S;
+    type State<S> = Filled;
 
-    fn add_to<S, M>(self, partial: HxPartial<S, M>) -> HxPartial<S, M> {
+    fn add_to<S, M>(self, partial: HxPartial<S, M>) -> HxPartial<Filled, M> {
         partial.event(self)
     }
 }
@@ -580,7 +594,10 @@ impl PartialEntry for Option<HxPartial<Filled>> {
 /// - any other type that implements [`PartialEntry`].
 ///
 /// The main body, when present, must come first. At least one entry must add
-/// markup; an event-only response does not compile.
+/// content or an event. Event-only responses send `HX-Trigger` with an empty
+/// body and `HX-Reswap: none`, preserving the request target. They default to
+/// `200 OK`; an explicit status is kept. An explicit empty main body still
+/// follows the request's swap strategy.
 ///
 /// ```
 /// use vixen::{
@@ -751,6 +768,24 @@ mod tests {
             trigger(response),
             Some(json!({ "dialog:close": { "id": "m" }, "rows:refresh": null, "nulled": null }))
         );
+    }
+
+    #[tokio::test]
+    async fn only_event_only_responses_suppress_swapping() {
+        let response = partial!(HxEvent::new("saved")).into_response();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()[HX_RESWAP], "none");
+        assert_eq!(response.headers()[HX_TRIGGER], r#"{"saved":null}"#);
+        assert!(!response.headers().contains_key(crate::hx::HX_RETARGET));
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        assert!(body.is_empty());
+
+        for response in [
+            partial!(_ => html! {}, HxEvent::new("saved")).into_response(),
+            partial!("#status" => html! {}, HxEvent::new("saved")).into_response(),
+        ] {
+            assert!(!response.headers().contains_key(HX_RESWAP));
+        }
     }
 
     #[test]

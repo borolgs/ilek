@@ -78,8 +78,8 @@ pub use vixen_macros::{ReqCtx, action, asset, assets, assets_router, fragment, i
 pub mod markers {
     //! Type-state markers used by [`HxPartial`](crate::HxPartial).
     //!
-    //! `S` tracks whether the response has any content; `M` tracks whether it
-    //! has a main body. These states keep empty responses and duplicate main
+    //! `S` tracks whether content or an event has been added; `M` tracks whether
+    //! the response has a main body. These states keep empty responses and duplicate main
     //! bodies from compiling. Users do not construct the markers themselves.
 
     pub use crate::partial::{Empty, Filled, HasMain, NoMain};

@@ -6,6 +6,9 @@
 
 - All htmx 4 core header constants and `SwapOption::{TextContent, InnerMorph, OuterMorph, OuterSync}` in `hx`.
 - `partial!` accepts optional fragments (`Option<Fragment<T>>`), skipping `None`.
+- Added event-only `partial!` and `HxPartial` responses with `HX-Reswap: none`
+  to preserve the request target; adding an event now produces `Filled`, while
+  an empty builder still can't be returned.
 - Added `HxPartial::extend` and nested `HxPartial<Filled>` or
   `Option<HxPartial<Filled>>` entries in `partial!`, preserving the outer
   response's main body and status.
