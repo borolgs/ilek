@@ -39,7 +39,7 @@ vixen bundles each page's assets with [Bun](https://bun.sh) during the Rust buil
 
 ## Next steps
 
-Start with the [counter](https://github.com/borolgs/vixen/tree/main/examples/counter), or explore [backlog](https://github.com/borolgs/vixen/tree/main/examples/backlog), a one-page issue tracker with inline editing and a sortable table.
+Build your first app with [Getting started](@/getting-started.md), or explore [backlog](https://github.com/borolgs/vixen/tree/main/examples/backlog), a one-page issue tracker with inline editing and a sortable table.
 
 
 [Installation and configuration](https://github.com/borolgs/vixen#installation) · [API reference](https://docs.rs/axum-vixen/latest/vixen/)

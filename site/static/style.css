@@ -44,7 +44,8 @@ a:hover {
   background: var(--vixen-selection);
 }
 
-a:focus-visible {
+a:focus-visible,
+.stage-code > summary:focus-visible {
   outline: var(--vixen-focus-width) solid var(--vixen-focus);
   outline-offset: var(--vixen-focus-offset);
 }
@@ -64,6 +65,38 @@ article {
   font-size: var(--vixen-text-reading);
 }
 
+article > :is(.markdown-alert-caution, .markdown-alert-note) {
+  margin-inline: 0;
+  padding: var(--vixen-space-4);
+  border-inline-start: var(--vixen-line-strong) solid var(--vixen-peach);
+  background: var(--vixen-notice);
+}
+
+article > .markdown-alert-note {
+  border-inline-start-color: var(--vixen-sea);
+  background: var(--vixen-surface-code);
+}
+
+article > :is(.markdown-alert-caution, .markdown-alert-note) > :first-child {
+  margin-top: 0;
+}
+
+article > :is(.markdown-alert-caution, .markdown-alert-note) > :last-child {
+  margin-bottom: 0;
+}
+
+article > .stage-code {
+  margin-block: var(--vixen-space-6);
+  border-block: var(--vixen-line) solid var(--vixen-rule);
+}
+
+.stage-code > summary {
+  padding-block: var(--vixen-space-3);
+  font-size: var(--vixen-text-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 article code {
   font-family: var(--vixen-font-code);
 }
@@ -76,7 +109,8 @@ article code:not(pre > code, .vixen-preview code) {
   box-decoration-break: clone;
 }
 
-article > pre {
+article > pre,
+article > .stage-code > pre {
   margin-block: var(--vixen-space-6);
   padding: var(--vixen-space-4);
   overflow-x: auto;
@@ -86,11 +120,13 @@ article > pre {
   tab-size: 4;
 }
 
-article > pre > code {
+article > pre > code,
+article > .stage-code > pre > code {
   counter-reset: sh-line-number;
 }
 
-article > pre .sh__line::before {
+article > pre .sh__line::before,
+article > .stage-code > pre .sh__line::before {
   counter-increment: sh-line-number;
   content: counter(sh-line-number);
   display: inline-block;
@@ -123,14 +159,10 @@ h1 {
   font-weight: 400;
 }
 
-.intro {
-  margin-block: 1em;
-}
-
-.intro h1 {
-  display: inline;
-  margin: 0;
-  font: inherit;
+article > h1 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 h2 {
@@ -177,10 +209,14 @@ article :is(h1, h2, h3, h4, h5, h6)[id] {
   }
 
   body > header nav {
+    display: grid;
     flex: none;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--vixen-space-1);
+    grid-template-columns: repeat(2, max-content);
+    gap: var(--vixen-space-1) var(--vixen-space-4);
+  }
+
+  body > header nav > a:first-child {
+    grid-column: 1 / -1;
   }
 
   body > main {
@@ -191,7 +227,8 @@ article :is(h1, h2, h3, h4, h5, h6)[id] {
     font-size: var(--vixen-text-base);
   }
 
-  article > pre {
+  article > pre,
+  article > .stage-code > pre {
     font-size: var(--vixen-text-sm);
   }
 

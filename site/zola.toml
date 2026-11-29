@@ -5,6 +5,7 @@ output_dir = "dist"
 
 [markdown]
 insert_anchor_links = "right"
+github_alerts = true
 
 [translations]
 navigation = "Site navigation"

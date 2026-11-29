@@ -21,7 +21,12 @@ function connect(preview: any, fetch: any, index: any) {
     panel.setAttribute('aria-labelledby', tab.id);
   }
 
-  function selectTab(selected: any) {
+  function selectTab(selected: any, updateUrl = true) {
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('demo', selected.dataset.previewTab);
+      window.history.replaceState(window.history.state, '', url);
+    }
     if (selected.getAttribute('aria-selected') === 'true') return;
     // Show first: focus updates can flush layout while both panels would be hidden.
     panels[tabs.indexOf(selected)].hidden = false;
@@ -79,6 +84,13 @@ function connect(preview: any, fetch: any, index: any) {
       startLine: todos.startLine,
     }),
   ];
+
+  function selectTabFromUrl() {
+    const demo = new URL(window.location.href).searchParams.get('demo');
+    selectTab(tabs.find((tab) => tab.dataset.previewTab === demo) ?? tabs[0], false);
+  }
+  selectTabFromUrl();
+  window.addEventListener('popstate', selectTabFromUrl);
 
   // Fragment selectors are document-wide; keep swaps inside the requesting preview.
   preview.addEventListener('htmx:before:swap', (event: any) => {

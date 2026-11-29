@@ -8,8 +8,6 @@ with full access to htmx and modern frontend tools.
 [![Try the interactive vixen demo](https://borolgs.github.io/vixen/demo.gif)](https://borolgs.github.io/vixen/#try-it-out)
 [Try the interactive demo](https://borolgs.github.io/vixen/#try-it-out)
 
-Experimental and under active development. Expect API changes.
-
 ## The ideas behind vixen
 
 1. **Views are rendered right in the handlers.** Write HTML in Rust with

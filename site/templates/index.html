@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="intro"><h1>{{ section.extra.heading }}</h1> {{ section.extra.tagline }}</div>
+<h1>{{ section.extra.heading }}</h1>
+<p>{{ section.extra.tagline }}</p>
 {{ section.content | safe }}
 {% endblock content %}
