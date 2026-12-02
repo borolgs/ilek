@@ -1,7 +1,8 @@
 # ilek-preview
 
-WASM demo for the documentation site. No automated tests here; use the build
-and check changed flows in the browser. Edit `src/` and `web/`, not `dist/`.
+WASM demo for the documentation site. `bun test` checks the walkthrough's
+source ranges; check changed flows in the browser too. Edit `src/` and `web/`,
+not `dist/`.
 
 ## Files
 
@@ -52,7 +53,7 @@ bun run serve
 ```
 
 Open <http://127.0.0.1:4007/>. After web-only changes, `bun run build:web`
-runs TypeScript checking and rebundles JS/CSS. Any Rust change needs
+runs TypeScript checking, tests the source ranges, and rebundles JS/CSS. Any Rust change needs
 `bun run build`, including changes to displayed source.
 
 Check the changed action and its response branches with Animate on and off;

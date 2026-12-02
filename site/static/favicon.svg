@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
   <title>ilek</title>
-  <circle cx="16" cy="16" r="16" fill="#333333" />
-  <path d="M10 7h12v4h-4v10h4v4H10v-4h4V11h-4z" fill="#ffffff" />
+  <!-- The outlined IBM Plex Mono i from the wordmark. -->
+  <rect width="32" height="32" rx="6" fill="#333333" />
+  <path fill="#ffffff" d="M16.176 9.083Q14.943 9.083 14.458 8.583Q13.973 8.084 13.973 7.35V6.733Q13.973 5.999 14.458 5.499Q14.943 5 16.147 5Q17.381 5 17.865 5.499Q18.35 5.999 18.35 6.733V7.35Q18.35 8.084 17.865 8.583Q17.381 9.083 16.176 9.083ZM9.391 24.415H14.561V14.429H9.391V11.844H17.762V24.415H22.609V27H9.391Z" />
 </svg>

@@ -66,7 +66,7 @@ const saveRequest = [
 const cancelRequest = [
   { range: '175:8-175:17', to: 'top', highlight: false, button: 'CancelEdit', skip: true },
   { range: '331:4-331:22', to: 'top', highlight: false, button: 'todo_item_edit_form()' },
-  { range: '348:40-348:71', duration: 1000 }, // CancelEdit::action().id(todo.id)
+  { range: '347:40-347:71', duration: 1000 }, // CancelEdit::action().id(todo.id)
   { range: '179:36-179:45', to: 'top', button: 'cancel()', highlight: false },
 ] satisfies readonly Step[];
 
