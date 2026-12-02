@@ -1,23 +1,10 @@
 # Changelog
 
-## Unreleased — rename to ilek
+## 0.5.0 - 2026-12-02
 
 The library becomes `ilek`, with `ilek-macros` and `ilek-bundler` as its
-companion packages. All keep version `0.5.0` under the new package names.
-Axum remains a dependency. There are no compatibility aliases.
-
-To migrate from `axum-vixen`, replace the package name with `ilek` in both
-`[dependencies]` and `[build-dependencies]`, and change Rust paths from
-`vixen::` to `ilek::`. Direct companion dependencies become `ilek-macros`
-and `ilek-bundler` (imported as `ilek_macros` and `ilek_bundler`). Rename
-`VIXEN_*` build variables to `ILEK_*`, including `ILEK_MANIFEST` and
-`ILEK_BASE_PATH`.
-
-The browser preview moves to `examples/ilek-preview`; its WASM module is
-`ilek_preview`. Site branding and links use `ilek`. Publication and the
-GitHub repository/Pages switch are separate release steps.
-
-## 0.5.0 - 2026-11-28
+companion packages. Build environment variables change from `VIXEN_*`
+to `ILEK_*`.
 
 ### Added
 
@@ -29,13 +16,13 @@ GitHub repository/Pages switch are separate release steps.
 - Added `HxPartial::extend` and nested `HxPartial<Filled>` or
   `Option<HxPartial<Filled>>` entries in `partial!`, preserving the outer
   response's main body and status.
-- `examples/vixen-preview`: interactive examples running in the browser through
+- `examples/ilek-preview`: interactive examples running in the browser through
   a WASM-compiled axum router, with Rust source beside the UI and an optional
   animated walkthrough of the code and response swaps.
 
 ### Changed
 
-- Replaced `axum-htmx` with vixen's own `hx` module. Kept `SwapOption`,
+- Replaced `axum-htmx` with ilek's own `hx` module. Kept `SwapOption`,
   `HxEvent`, `HxCurrentUrl`, and `HxReplaceUrl`; removed the other re-exports.
 - Requires htmx 4.0.1+; examples use 4.0.2. Event payloads preserve `null`
   instead of replacing it with `{}`.
