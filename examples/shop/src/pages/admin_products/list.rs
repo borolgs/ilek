@@ -2,12 +2,12 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use strum::IntoEnumIterator;
-use vixen::{
+use ilek::{
     After, Page, SyncStrategy,
     maud::{Markup, html},
     partial,
 };
+use strum::IntoEnumIterator;
 
 use crate::{
     models::{Category, ProductSort},

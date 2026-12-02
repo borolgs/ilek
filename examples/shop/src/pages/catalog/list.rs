@@ -2,12 +2,12 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use strum::IntoEnumIterator;
-use vixen::{
+use ilek::{
     After, Page, fragment,
     maud::{Markup, html},
     partial,
 };
+use strum::IntoEnumIterator;
 
 use crate::{
     models::{Category, ProductSort},
@@ -107,7 +107,7 @@ pub fn catalog_search_form(search: &SearchCatalog) -> Markup {
 
 #[cfg(test)]
 mod tests {
-    use vixen::testing;
+    use ilek::testing;
 
     use super::*;
     use crate::{db::Db, schema::SCHEMA, state::Ctx};

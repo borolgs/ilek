@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     RouterExt, action, fragment,
     maud::{DOCTYPE, Markup, html},
     partial, route,
@@ -23,8 +23,8 @@ async fn home(_: HomePath) -> Markup {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
-                title { "Counter · vixen" }
-                (vixen::assets!())
+                title { "Counter · ilek" }
+                (ilek::assets!())
             }
             body {
                 (heading(count))
@@ -72,7 +72,7 @@ async fn main() {
     let router = Router::new()
         .view(home)
         .action(add)
-        .merge(vixen::assets_router!());
+        .merge(ilek::assets_router!());
 
     let listener = tokio::net::TcpListener::bind(ADDR)
         .await

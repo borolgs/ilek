@@ -1,22 +1,22 @@
-# vixen
+# ilek
 
 Rapid server-driven UI development with axum and htmx. A concise, typed Rust API
 with full access to htmx and modern frontend tools.
 
-[Website](https://borolgs.github.io/vixen/) · [API reference](https://docs.rs/axum-vixen/latest/vixen/)
+[Website](https://borolgs.github.io/ilek/) · [API reference](https://docs.rs/ilek/latest/ilek/)
 
-[![Try the interactive vixen demo](https://borolgs.github.io/vixen/demo.gif)](https://borolgs.github.io/vixen/#try-it-out)
-[Try the interactive demo](https://borolgs.github.io/vixen/#try-it-out)
+[![Try the interactive ilek demo](https://borolgs.github.io/ilek/demo.gif)](https://borolgs.github.io/ilek/#try-it-out)
+[Try the interactive demo](https://borolgs.github.io/ilek/#try-it-out)
 
-## The ideas behind vixen
+## The ideas behind ilek
 
 1. **Views are rendered right in the handlers.** Write HTML in Rust with
    [maud](https://github.com/lambda-fairy/maud).
-    - vixen provides two helper macros: [`#[id]`][id] and [`#[fragment]`][fragment].
+    - ilek provides two helper macros: [`#[id]`][id] and [`#[fragment]`][fragment].
     - Optional [Basecoat](#basecoat) components are available under
-      `vixen::ui::basecoatui` with the `basecoatui` feature.
+      `ilek::ui::basecoatui` with the `basecoatui` feature.
 
-2. **htmx 4 handles frontend interactivity.** vixen adds two basic
+2. **htmx 4 handles frontend interactivity.** ilek adds two basic
    abstractions:
     - [`#[action]`][action] uses one type for the route, its form fields, and
       the markup that calls it.
@@ -25,7 +25,7 @@ with full access to htmx and modern frontend tools.
 
 3. **TS and CSS live next to the page they belong to.** Server-driven UI
    shouldn't mean managing frontend assets by hand.
-    - [`vixen::build`][build] finds the entry points, bundles their TS and CSS
+    - [`ilek::build`][build] finds the entry points, bundles their TS and CSS
       with Bun, and passes the asset manifest to Rust.
     - [`assets!`][assets] emits the `<script>` and `<link>` tags for the current
       page.
@@ -41,7 +41,7 @@ The first two ideas fit in one file:
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     RouterExt, action, fragment,
     maud::{Markup, html},
     partial, route,
@@ -104,22 +104,19 @@ update in `partial!`.
 
 ## Installation
 
-Add vixen together with the crates its macros need to resolve in the calling
+Add ilek together with the crates its macros need to resolve in the calling
 crate:
 
 ```toml
 [dependencies]
-axum-vixen = "0.5"
+ilek = "0.5"
 axum = "0.8"
 axum-extra = "0.12"
 maud = "0.27"
 
 [build-dependencies]
-axum-vixen = "0.5"  # only for build.rs below
+ilek = "0.5"  # only for build.rs below
 ```
-
-The package is `axum-vixen`; the crate it provides is `vixen`, so code says
-`use vixen::…`.
 
 ### Page-local assets
 
@@ -133,7 +130,7 @@ bun add htmx.org@4
 ```rust,ignore
 // build.rs
 fn main() {
-    vixen::build(vixen::Config::default());
+    ilek::build(ilek::Config::default());
 }
 ```
 
@@ -150,19 +147,19 @@ src/pages/todos/
 
 ```rust,ignore
 // src/pages/todos/mod.rs — <script> and <link> for the entry next to this file
-head { (vixen::assets!()) }
+head { (ilek::assets!()) }
 
 // src/pages/todos/mod.rs — content-hashed URL for a nearby file
-img src=(vixen::asset!("./assets/logo.svg"));
+img src=(ilek::asset!("./assets/logo.svg"));
 
 // src/main.rs — serves the bundle from the binary under /assets/
-Router::new().merge(pages::todos::router()).merge(vixen::assets_router!())
+Router::new().merge(pages::todos::router()).merge(ilek::assets_router!())
 ```
 
 ### Config
 
 [`Config`][config] controls bundling. `Config::default()` reads
-`VIXEN_<FIELD>` variables from the build environment.
+`ILEK_<FIELD>` variables from the build environment.
 
 | Field | Default | Purpose |
 |---|---|---|
@@ -177,7 +174,7 @@ Router::new().merge(pages::todos::router()).merge(vixen::assets_router!())
 ```rust,ignore
 // build.rs
 fn main() {
-    vixen::build(vixen::Config {
+    ilek::build(ilek::Config {
         entry_glob: "src/index.ts".into(),
         ..Default::default()
     });
@@ -186,10 +183,10 @@ fn main() {
 
 The default `build.ts`, next to `Cargo.toml`, exports `Bun.build` options or a
 function returning them. Use it for plugins, `define` and extra `entrypoints`;
-vixen owns `root`, `outdir`, `metafile` and `naming`. Leave `publicPath` unset.
+ilek owns `root`, `outdir`, `metafile` and `naming`. Leave `publicPath` unset.
 
 For an app served from `/app/`, set `base_path` to `"/app"`. Keep route paths
-unprefixed and wrap the router in `vixen::mount!`; it serves the router at
+unprefixed and wrap the router in `ilek::mount!`; it serves the router at
 `/app/` and redirects `/app` to `/app/`. `#[action]`, `assets!`, `asset!` and
 `#[route]` include the prefix in rendered URLs. Use [`href!`][href] where a
 string is required, such as `Redirect::to`. See
@@ -202,7 +199,7 @@ from Rust:
 
 ```toml
 [dependencies]
-axum-vixen = { version = "0.5", features = ["basecoatui"] }
+ilek = { version = "0.5", features = ["basecoatui"] }
 ```
 
 The components use the `basecoat-css` npm package and Tailwind:
@@ -244,13 +241,13 @@ Place `HEAD` before the page's assets and render one `Toaster` shell in the
 body. An action can return a toast alongside other partial updates:
 
 ```rust,ignore
-use vixen::ui::basecoatui::{HEAD, Toaster};
+use ilek::ui::basecoatui::{HEAD, Toaster};
 
 const TOASTER: Toaster = Toaster::new();
 
 async fn home(_: HomePath) -> Markup {
     html! {
-        head { (HEAD) (vixen::assets!()) }
+        head { (HEAD) (ilek::assets!()) }
         body {
             (counter(0))
             button hx-action=(Add::action().by(1)) { "+" }
@@ -282,7 +279,7 @@ endpoints as htmx and read the HTML responses:
 
 ```toml
 [dependencies]
-axum-vixen = { version = "0.5", features = ["agent"] }
+ilek = { version = "0.5", features = ["agent"] }
 ```
 
 [`Skill`][skill] contains instructions for reading responses and calling
@@ -293,7 +290,7 @@ embeds the text in every page head and serves it at `/llms.txt`:
 ```rust,ignore
 // src/pages/todos/mod.rs — the page lists its actions
 pub fn actions() -> String {
-    vixen::skill![SearchTodos, AddTodo, ToggleTodo]
+    ilek::skill![SearchTodos, AddTodo, ToggleTodo]
 }
 
 // src/main.rs — the app note and the index
@@ -307,7 +304,7 @@ Router::new()
     .merge(SKILL.router()) // GET /llms.txt
 
 // src/pages/todos/mod.rs — inside the page handler, beside index.ts
-crate::shared::layout(vixen::assets!(), content)
+crate::shared::layout(ilek::assets!(), content)
 
 // src/shared.rs — every page head carries the skill
 pub fn layout(assets: Markup, content: Markup) -> Markup {
@@ -348,15 +345,15 @@ with agent instructions.
 
 ## htmx 4 compatibility
 
-vixen requires htmx **4.0.1 or later**.
+ilek requires htmx **4.0.1 or later**.
 
 ## Crates
 
 | crate | what |
 |---|---|
-| [`axum-vixen`][vixen] | the facade crate, imported as `vixen` — provides `hx` for htmx 4 headers and types; re-exports `maud`, `axum_extra::routing`, the bundler's `build` and `Config`, plus the macros |
-| [`axum-vixen-macros`][vixen-macros] | [`#[action]`][action], [`#[route]`][route], [`#[id]`][id], [`#[fragment]`][fragment], [`#[derive(ReqCtx)]`][req-ctx], [`assets!`][assets], [`asset!`][asset], [`assets_router!`][assets_router] |
-| [`axum-vixen-bundler`][vixen-bundler] | the `build.rs` helper behind `vixen::build` and `vixen::Config`; bundles per-page TS and CSS with Bun and copies static files under hashed names |
+| [`ilek`][ilek] | the facade crate, imported as `ilek` — provides `hx` for htmx 4 headers and types; re-exports `maud`, `axum_extra::routing`, the bundler's `build` and `Config`, plus the macros |
+| [`ilek-macros`][ilek-macros] | [`#[action]`][action], [`#[route]`][route], [`#[id]`][id], [`#[fragment]`][fragment], [`#[derive(ReqCtx)]`][req-ctx], [`assets!`][assets], [`asset!`][asset], [`assets_router!`][assets_router] |
+| [`ilek-bundler`][ilek-bundler] | the `build.rs` helper behind `ilek::build` and `ilek::Config`; bundles per-page TS and CSS with Bun and copies static files under hashed names |
 
 ## Examples
 
@@ -390,28 +387,28 @@ cargo run -p shop                # http://127.0.0.1:4005/
 cargo run -p backlog             # http://127.0.0.1:4006/
 ```
 
-[action]: https://docs.rs/axum-vixen/latest/vixen/attr.action.html
-[route]: https://docs.rs/axum-vixen/latest/vixen/attr.route.html
-[router-ext]: https://docs.rs/axum-vixen/latest/vixen/trait.RouterExt.html
-[id]: https://docs.rs/axum-vixen/latest/vixen/attr.id.html
-[fragment]: https://docs.rs/axum-vixen/latest/vixen/attr.fragment.html
-[partial]: https://docs.rs/axum-vixen/latest/vixen/macro.partial.html
-[paged]: https://docs.rs/axum-vixen/latest/vixen/struct.Paged.html
-[req-ctx]: https://docs.rs/axum-vixen/latest/vixen/derive.ReqCtx.html
-[assets]: https://docs.rs/axum-vixen/latest/vixen/macro.assets.html
-[asset]: https://docs.rs/axum-vixen/latest/vixen/macro.asset.html
-[assets_router]: https://docs.rs/axum-vixen/latest/vixen/macro.assets_router.html
-[href]: https://docs.rs/axum-vixen/latest/vixen/macro.href.html
-[build]: https://docs.rs/axum-vixen/latest/vixen/fn.build.html
-[config]: https://docs.rs/axum-vixen/latest/vixen/struct.Config.html
-[skill]: https://docs.rs/axum-vixen/latest/vixen/agent/struct.Skill.html
-[skill-macro]: https://docs.rs/axum-vixen/latest/vixen/macro.skill.html
-[vixen]: https://docs.rs/axum-vixen/latest/vixen/
-[vixen-macros]: https://docs.rs/axum-vixen-macros/latest/vixen_macros/
-[vixen-bundler]: https://docs.rs/axum-vixen-bundler/latest/vixen_bundler/
-[counter]: https://github.com/borolgs/vixen/tree/main/examples/counter
-[todos]: https://github.com/borolgs/vixen/tree/main/examples/todos
-[components]: https://github.com/borolgs/vixen/tree/main/examples/components
-[config-example]: https://github.com/borolgs/vixen/tree/main/examples/config
-[shop]: https://github.com/borolgs/vixen/tree/main/examples/shop
-[backlog]: https://github.com/borolgs/vixen/tree/main/examples/backlog
+[action]: https://docs.rs/ilek/latest/ilek/attr.action.html
+[route]: https://docs.rs/ilek/latest/ilek/attr.route.html
+[router-ext]: https://docs.rs/ilek/latest/ilek/trait.RouterExt.html
+[id]: https://docs.rs/ilek/latest/ilek/attr.id.html
+[fragment]: https://docs.rs/ilek/latest/ilek/attr.fragment.html
+[partial]: https://docs.rs/ilek/latest/ilek/macro.partial.html
+[paged]: https://docs.rs/ilek/latest/ilek/struct.Paged.html
+[req-ctx]: https://docs.rs/ilek/latest/ilek/derive.ReqCtx.html
+[assets]: https://docs.rs/ilek/latest/ilek/macro.assets.html
+[asset]: https://docs.rs/ilek/latest/ilek/macro.asset.html
+[assets_router]: https://docs.rs/ilek/latest/ilek/macro.assets_router.html
+[href]: https://docs.rs/ilek/latest/ilek/macro.href.html
+[build]: https://docs.rs/ilek/latest/ilek/fn.build.html
+[config]: https://docs.rs/ilek/latest/ilek/struct.Config.html
+[skill]: https://docs.rs/ilek/latest/ilek/agent/struct.Skill.html
+[skill-macro]: https://docs.rs/ilek/latest/ilek/macro.skill.html
+[ilek]: https://docs.rs/ilek/latest/ilek/
+[ilek-macros]: https://docs.rs/ilek-macros/latest/ilek_macros/
+[ilek-bundler]: https://docs.rs/ilek-bundler/latest/ilek_bundler/
+[counter]: https://github.com/borolgs/ilek/tree/main/examples/counter
+[todos]: https://github.com/borolgs/ilek/tree/main/examples/todos
+[components]: https://github.com/borolgs/ilek/tree/main/examples/components
+[config-example]: https://github.com/borolgs/ilek/tree/main/examples/config
+[shop]: https://github.com/borolgs/ilek/tree/main/examples/shop
+[backlog]: https://github.com/borolgs/ilek/tree/main/examples/backlog

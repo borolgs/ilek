@@ -1,0 +1,40 @@
+[package]
+name = "ilek-macros"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/ilek-macros/latest/ilek_macros/"
+publish.workspace = true
+description = "Proc-macro half of ilek: #[action], #[route], #[id], #[fragment], #[derive(ReqCtx)], assets!, asset! and assets_router!. Use them through ilek."
+keywords = ["axum", "htmx", "maud", "web"]
+categories = ["web-programming"]
+
+[lib]
+proc-macro = true
+
+[lints]
+workspace = true
+
+[features]
+agent = []
+
+[dependencies]
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = { version = "3.0.3", features = ["full", "extra-traits", "visit-mut"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+mime_guess = "2.0.5"
+heck = "0.5.0"
+
+# Doctests only. Publishing strips this path-only dependency to avoid a cycle.
+# Enable `agent` to match feature-unified workspace builds.
+[dev-dependencies]
+ilek = { path = "../ilek", features = ["agent"] }
+axum = { workspace = true }
+axum-extra = { workspace = true }
+maud = { workspace = true }
+tokio = { workspace = true }

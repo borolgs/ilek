@@ -23,10 +23,10 @@ strum = { workspace = true, features = ["derive"] }
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
 
-axum-vixen = { path = "../../vixen", features = ["basecoatui", "agent"] }
+ilek = { path = "../../ilek", features = ["basecoatui", "agent"] }
 
 [dev-dependencies]
-axum-vixen = { path = "../../vixen", features = ["testing"] }
+ilek = { path = "../../ilek", features = ["testing"] }
 
 [build-dependencies]
-axum-vixen = { path = "../../vixen" }
+ilek = { path = "../../ilek" }

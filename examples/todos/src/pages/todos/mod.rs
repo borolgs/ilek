@@ -1,11 +1,11 @@
 use axum::{Router, http::StatusCode, response::IntoResponse};
 use axum_extra::extract::Query;
-use strum::IntoEnumIterator;
-use vixen::{
+use ilek::{
     HxCurrentQuery, HxPartialResponse, Part, RouterExt, SyncStrategy, action, fragment, id,
     maud::{DOCTYPE, Markup, html},
     partial, replace_query, route,
 };
+use strum::IntoEnumIterator;
 
 use crate::{
     model::{Priority, Todo, TodoFilter},
@@ -31,8 +31,8 @@ async fn home(_: HomePath, Query(search): Query<SearchTodos>) -> Markup {
 
     page(
         html! {
-            title { "Todos · vixen" }
-            (vixen::assets!())
+            title { "Todos · ilek" }
+            (ilek::assets!())
         },
         html! {
             h1 { "Todos" }
@@ -375,7 +375,7 @@ pub fn page(head: Markup, content: Markup) -> Markup {
 
 /// The page's actions for the root skill in `main.rs`.
 pub fn actions() -> String {
-    vixen::skill![
+    ilek::skill![
         SearchTodos,
         AddTodo,
         ToggleTodo,

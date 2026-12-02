@@ -6,7 +6,7 @@ mod queries;
 mod ui;
 
 use axum::Router;
-use vixen::RouterExt;
+use ilek::RouterExt;
 
 use crate::state::AppState;
 
@@ -19,7 +19,7 @@ pub fn routes() -> Router<AppState> {
 
 /// The page's actions for the root skill in `main.rs`.
 pub fn actions() -> String {
-    vixen::skill![
+    ilek::skill![
         list::IssueSearch,
         edit::IssueAdd,
         edit::IssueTitle,

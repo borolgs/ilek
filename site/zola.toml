@@ -1,5 +1,5 @@
-base_url = "https://borolgs.github.io/vixen/"
-title = "vixen"
+base_url = "https://borolgs.github.io/ilek/"
+title = "ilek"
 default_language = "en"
 output_dir = "dist"
 
@@ -10,4 +10,4 @@ github_alerts = true
 [translations]
 navigation = "Site navigation"
 locale = "en_US"
-social_image_alt = "vixen: server-driven UI with Rust, axum and htmx. Typed actions and page-local TypeScript and CSS."
+social_image_alt = "ilek: server-driven UI with Rust, axum and htmx. Typed actions and page-local TypeScript and CSS."

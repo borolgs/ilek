@@ -1,6 +1,6 @@
 # counter
 
-Minimal vixen app: one counter, one Rust file.
+Minimal ilek app: one counter, one Rust file.
 
 ```bash
 bun install            # once, for htmx

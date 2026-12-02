@@ -1,10 +1,10 @@
-use serde::{Deserialize, Serialize};
-use strum::{AsRefStr, VariantNames};
-use vixen::{
+use ilek::{
     HxAction, Id, SyncStrategy,
     hx::SwapOption,
     maud::{Markup, Render, html},
 };
+use serde::{Deserialize, Serialize};
+use strum::{AsRefStr, VariantNames};
 
 #[derive(
     Clone, Copy, Default, PartialEq, Serialize, Deserialize, AsRefStr, VariantNames, Debug,

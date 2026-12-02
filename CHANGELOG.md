@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.5.0 - 2026-11-28
+## 0.5.0 - 2026-12-02
+
+The library becomes `ilek`, with `ilek-macros` and `ilek-bundler` as its
+companion packages. Build environment variables change from `VIXEN_*`
+to `ILEK_*`.
 
 ### Added
 
@@ -12,13 +16,13 @@
 - Added `HxPartial::extend` and nested `HxPartial<Filled>` or
   `Option<HxPartial<Filled>>` entries in `partial!`, preserving the outer
   response's main body and status.
-- `examples/vixen-preview`: interactive examples running in the browser through
+- `examples/ilek-preview`: interactive examples running in the browser through
   a WASM-compiled axum router, with Rust source beside the UI and an optional
   animated walkthrough of the code and response swaps.
 
 ### Changed
 
-- Replaced `axum-htmx` with vixen's own `hx` module. Kept `SwapOption`,
+- Replaced `axum-htmx` with ilek's own `hx` module. Kept `SwapOption`,
   `HxEvent`, `HxCurrentUrl`, and `HxReplaceUrl`; removed the other re-exports.
 - Requires htmx 4.0.1+; examples use 4.0.2. Event payloads preserve `null`
   instead of replacing it with `{}`.

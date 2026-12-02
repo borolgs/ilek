@@ -1,11 +1,11 @@
 +++
-title = "Axum + HTMX in Rust: build an interactive app with vixen"
+title = "Axum + HTMX in Rust: build an interactive app with ilek"
 description = "Build a Rust counter step by step: an axum page, htmx actions, typed fragments, and optional asset bundling."
 +++
 
-`vixen` is a Rust view layer for server-driven UIs, built on axum, Maud, and htmx. Your handlers stay ordinary axum handlers: they render HTML with Maud, and htmx updates the page without a full reload.
+`ilek` is a Rust view layer for server-driven UIs, built on axum, Maud, and htmx. Your handlers stay ordinary axum handlers: they render HTML with Maud, and htmx updates the page without a full reload.
 
-You'll build the <a href="https://borolgs.github.io/vixen/?demo=counter#try-it-out" target="_blank" rel="noopener noreferrer">counter example</a> from a static page to an interactive app. Each click sends a POST request, and the server returns HTML to update the count and heading. Typed actions connect the buttons to handlers; fragments identify the elements to replace.
+You'll build the <a href="https://borolgs.github.io/ilek/?demo=counter#try-it-out" target="_blank" rel="noopener noreferrer">counter example</a> from a static page to an interactive app. Each click sends a POST request, and the server returns HTML to update the count and heading. Typed actions connect the buttons to handlers; fragments identify the elements to replace.
 
 ## Create the project
 
@@ -24,7 +24,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-axum-vixen = "0.5"
+ilek = "0.5"
 axum = "0.8"
 axum-extra = { version = "0.12", features = ["typed-routing"] }
 maud = { version = "0.27", features = ["axum"] }
@@ -33,14 +33,14 @@ tokio = { version = "1", features = [
 ] }
 ```
 
-The package is **axum-vixen**; import it as **vixen**. Its macros also need axum-extra and maud as direct dependencies.
+The macros also need axum-extra and maud as direct dependencies.
 
 ## Render a page
 
 ```rust
 // src/main.rs
 use axum::Router;
-use vixen::{
+use ilek::{
     RouterExt,
     maud::{DOCTYPE, Markup, html},
     route,
@@ -128,7 +128,7 @@ Add the action and its handler:
 use std::sync::atomic::Ordering;
 
 use axum::response::IntoResponse;
-use vixen::{action, hx::SwapOption, partial};
+use ilek::{action, hx::SwapOption, partial};
 
 #[action("/add")]
 struct Add {
@@ -181,7 +181,7 @@ Restart the app and reload. Both buttons now change the number without reloading
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     RouterExt, action,
     hx::SwapOption,
     maud::{DOCTYPE, Markup, html},
@@ -261,7 +261,7 @@ The response still targets `#counter`, while the counter function defines `id="c
 A fragment keeps the ID with its markup. Replace **counter()**:
 
 ```rust
-use vixen::fragment;
+use ilek::fragment;
 
 #[fragment]
 fn counter(count: i64) -> Markup {
@@ -335,7 +335,7 @@ Restart and reload. Each click updates the count and its Zero / Odd / Even headi
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     RouterExt, action, fragment,
     maud::{DOCTYPE, Markup, html},
     partial, route,
@@ -425,7 +425,7 @@ cargo run
 ## Bundle assets
 
 > [!CAUTION]
-> **Optional, but strongly recommended.** The CDN version already works. Keeping assets beside your Rust pages and bundling them into one binary is central to vixen's design, but you can manage them yourself.
+> **Optional, but strongly recommended.** The CDN version already works. Keeping assets beside your Rust pages and bundling them into one binary is central to ilek's design, but you can manage them yourself.
 
 Now replace the CDN with a local entry point. With [Bun](https://bun.sh) installed, run in your project directory:
 
@@ -439,15 +439,15 @@ Add the build dependency:
 ```toml
 # Cargo.toml
 [build-dependencies]
-axum-vixen = "0.5"
+ilek = "0.5"
 ```
 
-With `vixen::Config::default()`, the bundler picks up page.ts and index.ts under src/pages/\<page\>/. This single-file app uses src/index.ts instead:
+With `ilek::Config::default()`, the bundler picks up page.ts and index.ts under src/pages/\<page\>/. This single-file app uses src/index.ts instead:
 
 ```rust
 // build.rs
 fn main() {
-    vixen::build(vixen::Config {
+    ilek::build(ilek::Config {
         entry_glob: "src/index.ts".into(),
         ..Default::default()
     });
@@ -481,7 +481,7 @@ output {
 In the page head, replace the CDN script with:
 
 ```rust
-(vixen::assets!())
+(ilek::assets!())
 ```
 
 `assets!()` emits the script and stylesheet tags for the entry point beside main.rs.
@@ -492,7 +492,7 @@ Replace the router declaration in **main()**:
 let router = Router::new()
     .view(home)
     .action(add)
-    .merge(vixen::assets_router!());
+    .merge(ilek::assets_router!());
 ```
 
 `assets_router!()` serves the bundled files embedded in the binary.
@@ -510,7 +510,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-axum-vixen = "0.5"
+ilek = "0.5"
 axum = "0.8"
 axum-extra = { version = "0.12", features = ["typed-routing"] }
 maud = { version = "0.27", features = ["axum"] }
@@ -519,7 +519,7 @@ tokio = { version = "1", features = [
 ] }
 
 [build-dependencies]
-axum-vixen = "0.5"
+ilek = "0.5"
 ```
 
 ```rust
@@ -527,7 +527,7 @@ axum-vixen = "0.5"
 use std::sync::atomic::{AtomicI64, Ordering};
 
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     RouterExt, action, fragment,
     maud::{DOCTYPE, Markup, html},
     partial, route,
@@ -549,7 +549,7 @@ async fn home(_: HomePath) -> Markup {
                 meta name="viewport"
                     content="width=device-width, initial-scale=1";
                 title { "Counter" }
-                (vixen::assets!())
+                (ilek::assets!())
             }
             body {
                 (heading(count))
@@ -597,7 +597,7 @@ async fn main() -> std::io::Result<()> {
     let router = Router::new()
         .view(home)
         .action(add)
-        .merge(vixen::assets_router!());
+        .merge(ilek::assets_router!());
     let listener =
         tokio::net::TcpListener::bind("127.0.0.1:4002").await?;
     println!("listening on http://127.0.0.1:4002/");
@@ -608,7 +608,7 @@ async fn main() -> std::io::Result<()> {
 ```rust
 // build.rs
 fn main() {
-    vixen::build(vixen::Config {
+    ilek::build(ilek::Config {
         entry_glob: "src/index.ts".into(),
         ..Default::default()
     });
@@ -660,7 +660,7 @@ cargo run
 
 ## Next steps
 
-- [Todos](https://github.com/borolgs/vixen/tree/main/examples/todos): forms, state, and URL-backed search.
-- [Components](https://github.com/borolgs/vixen/tree/main/examples/components): Basecoat UI.
-- [Configuration](https://github.com/borolgs/vixen/tree/main/examples/config): serve under a URL prefix.
-- [API reference](https://docs.rs/axum-vixen/latest/vixen/): the full API.
+- [Todos](https://github.com/borolgs/ilek/tree/main/examples/todos): forms, state, and URL-backed search.
+- [Components](https://github.com/borolgs/ilek/tree/main/examples/components): Basecoat UI.
+- [Configuration](https://github.com/borolgs/ilek/tree/main/examples/config): serve under a URL prefix.
+- [API reference](https://docs.rs/ilek/latest/ilek/): the full API.

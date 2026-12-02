@@ -2,7 +2,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use vixen::{
+use ilek::{
     HxPartialResponse, fragment,
     maud::{Markup, html},
     partial,

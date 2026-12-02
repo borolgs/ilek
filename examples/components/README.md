@@ -1,6 +1,6 @@
 # components
 
-Basecoat widgets driven by vixen actions and partial responses.
+Basecoat widgets driven by ilek actions and partial responses.
 
 ```bash
 bun install               # once, for the frontend dependencies

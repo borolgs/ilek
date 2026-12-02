@@ -1,6 +1,6 @@
 use anyhow::Context;
 use axum::{Router, http::StatusCode, response::Response};
-use vixen::{
+use ilek::{
     HxCurrentQuery, HxPartialResponse, Part, RouterExt, action,
     maud::html,
     partial,

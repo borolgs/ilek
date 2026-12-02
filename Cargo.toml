@@ -1,16 +1,16 @@
 [workspace]
 resolver = "3"
 members = [
-    "vixen",
-    "vixen-bundler",
-    "vixen-macros",
+    "ilek",
+    "ilek-bundler",
+    "ilek-macros",
     "examples/counter",
     "examples/todos",
     "examples/components",
     "examples/config",
     "examples/shop",
     "examples/backlog",
-    "examples/vixen-preview"
+    "examples/ilek-preview"
 ]
 
 [workspace.package]
@@ -18,8 +18,8 @@ edition = "2024"
 version = "0.5.0"
 rust-version = "1.97"
 license = "MIT"
-repository = "https://github.com/borolgs/vixen"
-homepage = "https://borolgs.github.io/vixen/"
+repository = "https://github.com/borolgs/ilek"
+homepage = "https://borolgs.github.io/ilek/"
 publish = true
 
 [workspace.lints.rust]

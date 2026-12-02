@@ -19,7 +19,7 @@ cargo run -p shop   # http://127.0.0.1:4005/
 - Forms open in a `Drawer`; delete confirmations open in a `Dialog`.
 - `Ctx` derives `ReqCtx`, giving handlers request-local database access without
   a `State` parameter.
-- The catalog test uses `Ctx::scope` and `vixen::testing` to exercise a handler
+- The catalog test uses `Ctx::scope` and `ilek::testing` to exercise a handler
   without starting a server.
 - The agent skill spans three pages: each page's `routes.rs` exports `actions()`
   beside `router()`, and `main.rs` adds one `.index()` per page. Served at

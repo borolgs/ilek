@@ -1,5 +1,5 @@
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     RouterExt, action, fragment,
     maud::{DOCTYPE, Markup, html},
     partial, route,
@@ -19,12 +19,12 @@ async fn home(_: HomePath) -> Markup {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
-                title { "Config · vixen" }
-                (vixen::assets!())
+                title { "Config · ilek" }
+                (ilek::assets!())
             }
             body {
                 img src=(assets::SHIP) alt="ship" width="160" height="88";
-                h1 { "Mounted at " code { (vixen::base_path!()) "/" } }
+                h1 { "Mounted at " code { (ilek::base_path!()) "/" } }
                 main {
                     (pong(0))
                     a href=(HomePath) { "Reload" }
@@ -55,18 +55,18 @@ fn pong(n: u32) -> Markup {
 
 #[tokio::main]
 async fn main() {
-    let router = vixen::mount!(
+    let router = ilek::mount!(
         Router::new()
             .view(home)
             .action(ping)
-            .merge(vixen::assets_router!())
+            .merge(ilek::assets_router!())
     );
 
     let listener = tokio::net::TcpListener::bind(ADDR)
         .await
         .unwrap_or_else(|e| panic!("failed to bind {ADDR}: {e}"));
 
-    println!("listening on http://{ADDR}{}/", vixen::base_path!());
+    println!("listening on http://{ADDR}{}/", ilek::base_path!());
 
     axum::serve(listener, router).await.expect("server error");
 }

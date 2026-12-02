@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 
 use axum::{Router, middleware};
-use vixen::agent::Skill;
+use ilek::agent::Skill;
 
 use crate::{
     db::Db,
@@ -45,7 +45,7 @@ async fn main() {
     let router = Router::new()
         .merge(pages::issues::routes())
         .merge(SKILL.router())
-        .merge(vixen::assets_router!())
+        .merge(ilek::assets_router!())
         .layer(middleware::from_fn_with_state(
             state.clone(),
             Ctx::middleware,

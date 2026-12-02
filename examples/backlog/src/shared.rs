@@ -1,4 +1,4 @@
-use vixen::{
+use ilek::{
     maud::{DOCTYPE, Markup, PreEscaped, html},
     ui::basecoatui::{HEAD, Toaster},
 };
@@ -17,7 +17,7 @@ pub fn layout(title: &str, head: Markup, body: Markup) -> Markup {
             head {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
-                title { (title) " · vixen" }
+                title { (title) " · ilek" }
                 (HEAD)
                 (head)
                 (crate::SKILL.script())
