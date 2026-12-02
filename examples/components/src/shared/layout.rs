@@ -1,4 +1,4 @@
-use vixen::maud::{DOCTYPE, Markup, html};
+use ilek::maud::{DOCTYPE, Markup, html};
 
 pub fn page(head: Markup, content: Markup) -> Markup {
     html! {

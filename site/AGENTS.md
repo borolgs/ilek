@@ -27,9 +27,9 @@ recording page only; don't edit production CSS.
   Clip `{ x: 0, y: 83, width: 836, height: 347 }` → 1672×694 without tabs.
 - Temporary CSS (hide the Animate control without unchecking it):
   ```css
-  .vixen-preview .preview-tabs { margin-bottom: 15px; }
-  .vixen-preview .flow-animation { display: none !important; }
-  .vixen-preview .sh__line::before { width: 1rem; }
+  .ilek-preview .preview-tabs { margin-bottom: 15px; }
+  .ilek-preview .flow-animation { display: none !important; }
+  .ilek-preview .sh__line::before { width: 1rem; }
   ```
   Load SF Mono from macOS Terminal's font bundle to avoid Courier. After the
   font loads, switch counter → hello to reset the source position.

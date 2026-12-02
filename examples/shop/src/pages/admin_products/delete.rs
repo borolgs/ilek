@@ -2,7 +2,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use vixen::{HxPartialResponse, hx::SwapOption, maud::html, partial, ui::basecoatui::Dialog};
+use ilek::{HxPartialResponse, hx::SwapOption, maud::html, partial, ui::basecoatui::Dialog};
 
 use crate::{
     pages::{

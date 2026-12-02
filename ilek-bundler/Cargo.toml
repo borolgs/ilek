@@ -1,0 +1,18 @@
+[package]
+name = "ilek-bundler"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/ilek-bundler/latest/ilek_bundler/"
+publish.workspace = true
+description = "Build-script half of ilek: drives bun over the page entrypoints and hands rustc the manifest."
+keywords = ["axum", "bun", "bundler", "assets", "build-script"]
+categories = ["web-programming", "development-tools::build-utils"]
+
+[lints]
+workspace = true
+
+[dependencies]

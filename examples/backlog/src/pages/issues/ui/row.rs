@@ -1,8 +1,8 @@
-use strum::IntoEnumIterator;
-use vixen::{
+use ilek::{
     fragment, id,
     maud::{Markup, PreEscaped, html},
 };
+use strum::IntoEnumIterator;
 
 use super::list::IssueBulkId;
 use crate::pages::issues::{

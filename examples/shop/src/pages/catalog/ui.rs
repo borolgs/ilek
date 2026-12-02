@@ -1,4 +1,4 @@
-use vixen::{
+use ilek::{
     Paged, SyncStrategy,
     maud::{Markup, html},
     ui::basecoatui::Drawer,

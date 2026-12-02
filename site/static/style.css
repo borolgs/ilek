@@ -3,20 +3,20 @@
 :root {
   --site-content-width: 48rem;
   color-scheme: only light;
-  font-family: var(--vixen-font-ui);
-  font-size: var(--vixen-text-base);
-  line-height: var(--vixen-leading-body);
-  color: var(--vixen-text);
-  background: var(--vixen-surface);
+  font-family: var(--ilek-font-ui);
+  font-size: var(--ilek-text-base);
+  line-height: var(--ilek-leading-body);
+  color: var(--ilek-text);
+  background: var(--ilek-surface);
 }
 
 ::selection {
-  color: var(--vixen-text);
-  background: var(--vixen-selection);
+  color: var(--ilek-text);
+  background: var(--ilek-selection);
 }
 
 body {
-  width: calc(100% - 2 * var(--vixen-space-4));
+  width: calc(100% - 2 * var(--ilek-space-4));
   max-width: var(--site-content-width);
   margin: 0 auto;
 }
@@ -26,55 +26,58 @@ nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--vixen-space-4);
+  gap: var(--ilek-space-4);
 }
 
 header {
   justify-content: space-between;
-  padding-block: var(--vixen-space-1);
+  padding-block: var(--ilek-space-1);
 }
 
 a {
-  color: var(--vixen-link);
+  color: var(--ilek-link);
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--vixen-text);
-  background: var(--vixen-selection);
+  color: var(--ilek-text);
+  background: var(--ilek-selection);
 }
 
 a:focus-visible,
 .stage-code > summary:focus-visible {
-  outline: var(--vixen-focus-width) solid var(--vixen-focus);
-  outline-offset: var(--vixen-focus-offset);
+  outline: var(--ilek-focus-width) solid var(--ilek-focus);
+  outline-offset: var(--ilek-focus-offset);
 }
 
-.brand img {
-  display: block;
-  width: 20rem;
-  height: auto;
+.brand {
+  color: var(--ilek-text);
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1.25;
+  text-decoration: none;
 }
 
 main {
-  padding-block: var(--vixen-space-6);
+  padding-block: var(--ilek-space-6);
 }
 
 article {
   max-width: var(--site-content-width);
-  font-size: var(--vixen-text-reading);
+  font-size: var(--ilek-text-reading);
 }
 
 article > :is(.markdown-alert-caution, .markdown-alert-note) {
   margin-inline: 0;
-  padding: var(--vixen-space-4);
-  border-inline-start: var(--vixen-line-strong) solid var(--vixen-peach);
-  background: var(--vixen-notice);
+  padding: var(--ilek-space-4);
+  border-inline-start: var(--ilek-line-strong) solid var(--ilek-peach);
+  background: var(--ilek-notice);
 }
 
 article > .markdown-alert-note {
-  border-inline-start-color: var(--vixen-sea);
-  background: var(--vixen-surface-code);
+  border-inline-start-color: var(--ilek-sea);
+  background: var(--ilek-surface-code);
 }
 
 article > :is(.markdown-alert-caution, .markdown-alert-note) > :first-child {
@@ -86,24 +89,24 @@ article > :is(.markdown-alert-caution, .markdown-alert-note) > :last-child {
 }
 
 article > .stage-code {
-  margin-block: var(--vixen-space-6);
-  border-block: var(--vixen-line) solid var(--vixen-rule);
+  margin-block: var(--ilek-space-6);
+  border-block: var(--ilek-line) solid var(--ilek-rule);
 }
 
 .stage-code > summary {
-  padding-block: var(--vixen-space-3);
-  font-size: var(--vixen-text-base);
+  padding-block: var(--ilek-space-3);
+  font-size: var(--ilek-text-base);
   font-weight: 600;
   cursor: pointer;
 }
 
 article code {
-  font-family: var(--vixen-font-code);
+  font-family: var(--ilek-font-code);
 }
 
-article code:not(pre > code, .vixen-preview code) {
+article code:not(pre > code, .ilek-preview code) {
   padding: 0.1em 0.3em;
-  background: var(--vixen-highlight);
+  background: var(--ilek-highlight);
   font-size: 0.875em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -111,12 +114,12 @@ article code:not(pre > code, .vixen-preview code) {
 
 article > pre,
 article > .stage-code > pre {
-  margin-block: var(--vixen-space-6);
-  padding: var(--vixen-space-4);
+  margin-block: var(--ilek-space-6);
+  padding: var(--ilek-space-4);
   overflow-x: auto;
-  background: var(--vixen-surface-code);
-  font-size: var(--vixen-text-base);
-  line-height: var(--vixen-leading-code);
+  background: var(--ilek-surface-code);
+  font-size: var(--ilek-text-base);
+  line-height: var(--ilek-leading-code);
   tab-size: 4;
 }
 
@@ -133,29 +136,29 @@ article > .stage-code > pre .sh__line::before {
   width: calc(var(--code-line-digits) * 1ch);
   margin-inline-end: 2ch;
   text-align: right;
-  color: color-mix(in srgb, var(--vixen-text-muted) 45%, var(--vixen-surface-code));
+  color: color-mix(in srgb, var(--ilek-text-muted) 45%, var(--ilek-surface-code));
   user-select: none;
 }
 
-article .vixen-preview {
-  --demo-width: min(70rem, calc(100vw - 2 * var(--vixen-space-4)));
+article .ilek-preview {
+  --demo-width: min(70rem, calc(100vw - 2 * var(--ilek-space-4)));
   width: var(--demo-width);
   margin-inline: calc((100% - var(--demo-width)) / 2);
 }
 
-article .vixen-preview .preview-tabs {
+article .ilek-preview .preview-tabs {
   padding-inline-start: max(0px, calc((var(--demo-width) - var(--site-content-width)) / 2));
-  padding-inline-end: max(0px, calc((var(--demo-width) - var(--site-content-width) - var(--vixen-space-4)) / 2));
+  padding-inline-end: max(0px, calc((var(--demo-width) - var(--site-content-width) - var(--ilek-space-4)) / 2));
 }
 
 h1,
 h2 {
-  line-height: var(--vixen-leading-title);
+  line-height: var(--ilek-leading-title);
 }
 
 h1 {
-  margin: 0 0 var(--vixen-space-6);
-  font-size: var(--vixen-text-title);
+  margin: 0 0 var(--ilek-space-6);
+  font-size: var(--ilek-text-title);
   font-weight: 400;
 }
 
@@ -166,16 +169,16 @@ article > h1 {
 }
 
 h2 {
-  margin-top: var(--vixen-space-12);
+  margin-top: var(--ilek-space-12);
 }
 
 article :is(h1, h2, h3, h4, h5, h6)[id] {
-  scroll-margin-top: var(--vixen-space-6);
+  scroll-margin-top: var(--ilek-space-6);
 }
 
 .zola-anchor {
   margin-inline-start: 0.35em;
-  color: var(--vixen-text-muted);
+  color: var(--ilek-text-muted);
   font-size: 0.75em;
   font-weight: 400;
   text-decoration: none;
@@ -195,24 +198,18 @@ article :is(h1, h2, h3, h4, h5, h6)[id] {
 @media (max-width: 40rem) {
   body > header {
     flex-wrap: nowrap;
-    padding-block: var(--vixen-space-4);
+    padding-block: var(--ilek-space-4);
   }
 
   .brand {
-    flex: 0 1 15rem;
-    min-width: 0;
-  }
-
-  .brand img {
-    width: 15rem;
-    max-width: 100%;
+    font-size: 3rem;
   }
 
   body > header nav {
     display: grid;
     flex: none;
     grid-template-columns: repeat(2, max-content);
-    gap: var(--vixen-space-1) var(--vixen-space-4);
+    gap: var(--ilek-space-1) var(--ilek-space-4);
   }
 
   body > header nav > a:first-child {
@@ -224,19 +221,19 @@ article :is(h1, h2, h3, h4, h5, h6)[id] {
   }
 
   article {
-    font-size: var(--vixen-text-base);
+    font-size: var(--ilek-text-base);
   }
 
   article > pre,
   article > .stage-code > pre {
-    font-size: var(--vixen-text-sm);
+    font-size: var(--ilek-text-sm);
   }
 
-  article .vixen-preview {
+  article .ilek-preview {
     margin-block: 0;
   }
 
-  article .vixen-preview .preview-tabs button {
-    padding-inline: var(--vixen-space-2);
+  article .ilek-preview .preview-tabs button {
+    padding-inline: var(--ilek-space-2);
   }
 }

@@ -1,3 +1,3 @@
 fn main() {
-    vixen::build(vixen::Config::default());
+    ilek::build(ilek::Config::default());
 }

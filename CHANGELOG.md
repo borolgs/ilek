@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — rename to ilek
+
+The library becomes `ilek`, with `ilek-macros` and `ilek-bundler` as its
+companion packages. All keep version `0.5.0` under the new package names.
+Axum remains a dependency. There are no compatibility aliases.
+
+To migrate from `axum-vixen`, replace the package name with `ilek` in both
+`[dependencies]` and `[build-dependencies]`, and change Rust paths from
+`vixen::` to `ilek::`. Direct companion dependencies become `ilek-macros`
+and `ilek-bundler` (imported as `ilek_macros` and `ilek_bundler`). Rename
+`VIXEN_*` build variables to `ILEK_*`, including `ILEK_MANIFEST` and
+`ILEK_BASE_PATH`.
+
+The browser preview moves to `examples/ilek-preview`; its WASM module is
+`ilek_preview`. Site branding and links use `ilek`. Publication and the
+GitHub repository/Pages switch are separate release steps.
+
 ## 0.5.0 - 2026-11-28
 
 ### Added

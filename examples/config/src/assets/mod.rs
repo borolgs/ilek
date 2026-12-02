@@ -1,3 +1,3 @@
-use vixen::Asset;
+use ilek::Asset;
 
-pub const SHIP: Asset = vixen::asset!("./ship.png");
+pub const SHIP: Asset = ilek::asset!("./ship.png");

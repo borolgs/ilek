@@ -107,54 +107,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "axum-vixen"
-version = "0.5.0"
-dependencies = [
- "axum",
- "axum-extra",
- "axum-vixen-bundler",
- "axum-vixen-macros",
- "maud",
- "scraper",
- "serde",
- "serde_html_form",
- "serde_json",
- "strum",
- "tokio",
- "tower",
- "trybuild",
-]
-
-[[package]]
-name = "axum-vixen-bundler"
-version = "0.5.0"
-
-[[package]]
-name = "axum-vixen-macros"
-version = "0.5.0"
-dependencies = [
- "axum",
- "axum-extra",
- "axum-vixen",
- "heck",
- "maud",
- "mime_guess",
- "proc-macro2",
- "quote",
- "serde",
- "serde_json",
- "syn 3.0.10",
- "tokio",
-]
-
-[[package]]
 name = "backlog"
 version = "0.5.0"
 dependencies = [
  "anyhow",
  "axum",
  "axum-extra",
- "axum-vixen",
+ "ilek",
  "maud",
  "rusqlite",
  "serde",
@@ -204,7 +163,7 @@ version = "0.5.0"
 dependencies = [
  "axum",
  "axum-extra",
- "axum-vixen",
+ "ilek",
  "maud",
  "tokio",
 ]
@@ -215,7 +174,7 @@ version = "0.5.0"
 dependencies = [
  "axum",
  "axum-extra",
- "axum-vixen",
+ "ilek",
  "maud",
  "tokio",
 ]
@@ -226,7 +185,7 @@ version = "0.5.0"
 dependencies = [
  "axum",
  "axum-extra",
- "axum-vixen",
+ "ilek",
  "maud",
  "tokio",
 ]
@@ -510,6 +469,68 @@ dependencies = [
  "pin-project-lite",
  "tokio",
  "tower-service",
+]
+
+[[package]]
+name = "ilek"
+version = "0.5.0"
+dependencies = [
+ "axum",
+ "axum-extra",
+ "ilek-bundler",
+ "ilek-macros",
+ "maud",
+ "scraper",
+ "serde",
+ "serde_html_form",
+ "serde_json",
+ "strum",
+ "tokio",
+ "tower",
+ "trybuild",
+]
+
+[[package]]
+name = "ilek-bundler"
+version = "0.5.0"
+
+[[package]]
+name = "ilek-macros"
+version = "0.5.0"
+dependencies = [
+ "axum",
+ "axum-extra",
+ "heck",
+ "ilek",
+ "maud",
+ "mime_guess",
+ "proc-macro2",
+ "quote",
+ "serde",
+ "serde_json",
+ "syn 3.0.10",
+ "tokio",
+]
+
+[[package]]
+name = "ilek-preview"
+version = "0.5.0"
+dependencies = [
+ "axum",
+ "axum-extra",
+ "ilek",
+ "js-sys",
+ "maud",
+ "serde",
+ "strum",
+ "tokio",
+ "tower",
+ "tracing",
+ "tracing-subscriber",
+ "tracing-web",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -1028,7 +1049,7 @@ dependencies = [
  "anyhow",
  "axum",
  "axum-extra",
- "axum-vixen",
+ "ilek",
  "maud",
  "rusqlite",
  "serde",
@@ -1227,7 +1248,7 @@ version = "0.5.0"
 dependencies = [
  "axum",
  "axum-extra",
- "axum-vixen",
+ "ilek",
  "maud",
  "serde",
  "strum",
@@ -1450,27 +1471,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vixen-preview"
-version = "0.5.0"
-dependencies = [
- "axum",
- "axum-extra",
- "axum-vixen",
- "js-sys",
- "maud",
- "serde",
- "strum",
- "tokio",
- "tower",
- "tracing",
- "tracing-subscriber",
- "tracing-web",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
 
 [[package]]
 name = "wasi"

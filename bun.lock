@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "vixen",
+      "name": "ilek",
       "dependencies": {
         "@biomejs/biome": "^2.5.12",
         "@types/bun": "latest",
@@ -43,6 +43,16 @@
         "htmx.org": "4.0.2",
       },
     },
+    "examples/ilek-preview": {
+      "name": "ilek-preview",
+      "dependencies": {
+        "htmx.org": "4.0.2",
+        "sugar-high": "2.7.0",
+      },
+      "devDependencies": {
+        "typescript": "^7.0.2",
+      },
+    },
     "examples/shop": {
       "name": "shop",
       "dependencies": {
@@ -58,16 +68,6 @@
       "name": "todos",
       "dependencies": {
         "htmx.org": "4.0.2",
-      },
-    },
-    "examples/vixen-preview": {
-      "name": "vixen-preview",
-      "dependencies": {
-        "htmx.org": "4.0.2",
-        "sugar-high": "2.7.0",
-      },
-      "devDependencies": {
-        "typescript": "^7.0.2",
       },
     },
   },
@@ -176,6 +176,8 @@
 
     "htmx.org": ["htmx.org@4.0.2", "", { "bin": { "upgrade-check": "dist/scripts/upgrade-check.js" } }, "sha512-rt+yUQwgQXLhpMZQZmT97vP9wiThqfTyxsPy60WntlQHKyS0o4uBCbcdNWOTh6n5LCCPuI8WYSQedP1K7xaQlQ=="],
 
+    "ilek-preview": ["ilek-preview@workspace:examples/ilek-preview"],
+
     "shop": ["shop@workspace:examples/shop"],
 
     "sugar-high": ["sugar-high@2.7.0", "", {}, "sha512-N9Ed+lQ3lvmWVKf+TBXgp5p2Lfwqx8VIInD8K1BvWvkyLuEZ7mjPB2KFa5vuAs71T4P16hAcI4343Y3pD0zddw=="],
@@ -187,7 +189,5 @@
     "typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 
     "undici-types": ["undici-types@8.3.0", "", {}, "sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ=="],
-
-    "vixen-preview": ["vixen-preview@workspace:examples/vixen-preview"],
   }
 }

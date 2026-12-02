@@ -1,5 +1,5 @@
 use axum::{Router, response::IntoResponse};
-use vixen::{
+use ilek::{
     HxPartial, RouterExt, action, fragment,
     hx::SwapOption,
     maud::{Markup, html},
@@ -25,14 +25,14 @@ struct HomePath;
 async fn home(_: HomePath) -> Markup {
     page(
         html! {
-            title { "Components · vixen" }
+            title { "Components · ilek" }
             (HEAD)
-            (vixen::assets!())
+            (ilek::assets!())
         },
         html! {
             header.mb-8 {
                 h1.text-2xl.font-semibold.tracking-tight { "Components" }
-                p.text-muted-foreground { "Basecoat widgets wired through vixen actions." }
+                p.text-muted-foreground { "Basecoat widgets wired through ilek actions." }
             }
             main.space-y-6 {
                 section.card {

@@ -27,7 +27,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
-      - run: cargo doc --no-deps --locked -p axum-vixen -p axum-vixen-macros -p axum-vixen-bundler
+      - run: cargo doc --no-deps --locked -p ilek -p ilek-macros -p ilek-bundler
         env:
           RUSTDOCFLAGS: -D warnings
       - run: bunx biome ci .
@@ -42,5 +42,5 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: cargo install wasm-pack --version 0.15.1 --locked
-      - run: cargo clippy -p vixen-preview --target wasm32-unknown-unknown --locked -- -D warnings
-      - run: bun run --cwd examples/vixen-preview build
+      - run: cargo clippy -p ilek-preview --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: bun run --cwd examples/ilek-preview build

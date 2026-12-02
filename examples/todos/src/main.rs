@@ -1,8 +1,8 @@
 use std::sync::{Arc, LazyLock};
 
 use axum::{Router, middleware};
+use ilek::agent::Skill;
 use tokio::sync::Mutex;
-use vixen::agent::Skill;
 
 use crate::{
     model::{Priority, Todo},
@@ -51,7 +51,7 @@ async fn main() {
     let router = Router::new()
         .merge(pages::todos::router())
         .merge(SKILL.router())
-        .merge(vixen::assets_router!())
+        .merge(ilek::assets_router!())
         .layer(middleware::from_fn_with_state(
             state.clone(),
             Ctx::middleware,

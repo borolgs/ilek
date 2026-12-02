@@ -10,7 +10,7 @@ async fn main() {
     let router = Router::new()
         .merge(pages::components::router())
         .merge(pages::other::router())
-        .merge(vixen::assets_router!());
+        .merge(ilek::assets_router!());
 
     let listener = tokio::net::TcpListener::bind(ADDR)
         .await

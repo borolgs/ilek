@@ -1,6 +1,6 @@
 # todos
 
-A small vixen app: a todo list on one page, kept in axum state. Read
+A small ilek app: a todo list on one page, kept in axum state. Read
 `src/pages/todos/mod.rs` top to bottom. `examples/counter` is the step before it.
 
 ```bash
@@ -35,8 +35,8 @@ cargo run -p todos    # http://127.0.0.1:4001/
   empties itself after 3s via `hx-on="load delay:3s -> …"`. An empty title or a
   stale id gets a `Message::Error` with a 422 or 404, which htmx 4 still
   swaps, and it stays until the next message.
-- **`vixen::agent::Skill`** combines curl instructions with an action index
-  from `vixen::skill!`. `.script()` embeds it as a non-executable
+- **`ilek::agent::Skill`** combines curl instructions with an action index
+  from `ilek::skill!`. `.script()` embeds it as a non-executable
   `text/llms.txt` script; `.router()` serves the same text at `/llms.txt`.
 - **The search lives in the URL.** `search_form` is one `hx-action` for the
   text and the All / Active / Done radios, sent on input. `replace_query`

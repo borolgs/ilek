@@ -1,5 +1,5 @@
 use axum::response::IntoResponse;
-use vixen::{After, Page, action, partial};
+use ilek::{After, Page, action, partial};
 
 use super::{
     model::{Issue, SortField, Status},

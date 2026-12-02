@@ -1,5 +1,5 @@
 use axum_extra::extract::Query;
-use vixen::{
+use ilek::{
     maud::{Markup, html},
     route,
 };
@@ -32,7 +32,7 @@ pub async fn backlog(_: BacklogPath, Query(search): Query<IssueSearch>) -> Marku
         html! {
             // htmx 4.0.0 settles a focused input back to its old value.
             meta name="htmx-config" content=r#"{"defaultSettleDelay":0}"#;
-            (vixen::assets!())
+            (ilek::assets!())
         },
         html! {
             h1 class="text-3xl font-semibold tracking-tight" { "Backlog" }

@@ -1,5 +1,5 @@
 use axum_extra::extract::Query;
-use vixen::maud::{Markup, html};
+use ilek::maud::{Markup, html};
 
 use crate::pages::{
     admin_products::{
@@ -12,7 +12,7 @@ use crate::pages::{
 pub async fn products(_: ProductsPath, Query(search): Query<SearchProducts>) -> Markup {
     layout(
         "Products",
-        html! { (vixen::assets!()) },
+        html! { (ilek::assets!()) },
         html! {
             h1 class="text-3xl font-semibold tracking-tight" { "Products" }
             p class="text-muted-foreground mt-3" {

@@ -1,5 +1,5 @@
 use axum::Router;
-use vixen::{
+use ilek::{
     RouterExt,
     maud::{Markup, html},
     route,
@@ -17,8 +17,8 @@ struct OtherPath;
 async fn other(_: OtherPath) -> Markup {
     page(
         html! {
-            title { "Other · vixen" }
-            (vixen::assets!())
+            title { "Other · ilek" }
+            (ilek::assets!())
         },
         html! {
             h1 { "Other" }

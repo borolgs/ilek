@@ -1,5 +1,5 @@
 use axum_extra::extract::Query;
-use vixen::maud::{Markup, html};
+use ilek::maud::{Markup, html};
 
 use crate::pages::{
     catalog::{
@@ -12,7 +12,7 @@ use crate::pages::{
 pub async fn catalog(_: CatalogPath, Query(search): Query<SearchCatalog>) -> Markup {
     layout(
         "Shop",
-        html! { (vixen::assets!()) },
+        html! { (ilek::assets!()) },
         html! {
             h1 class="text-3xl font-semibold tracking-tight" { "The shelf" }
             p class="text-muted-foreground mt-3" {

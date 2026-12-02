@@ -2,7 +2,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use vixen::partial;
+use ilek::partial;
 
 use crate::{
     pages::{

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ilek-preview</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./theme.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <style>
+      :root {
+        color-scheme: only light;
+        color: var(--ilek-text);
+        background: var(--ilek-surface);
+        font-family: var(--ilek-font-ui);
+      }
+
+      body {
+        max-width: 70rem;
+        margin: 0 auto;
+      }
+    </style>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="ilek-preview" data-ilek-preview>
+      <p role="status">Loading WASM…</p>
+      <p>WASM runs this demo’s router in your browser. ilek itself doesn’t need client-side WASM.</p>
+      <noscript>JavaScript required.</noscript>
+    </main>
+  </body>
+</html>

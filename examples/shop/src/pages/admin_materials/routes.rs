@@ -1,5 +1,5 @@
 use axum::Router;
-use vixen::{After, RouterExt, action, route};
+use ilek::{After, RouterExt, action, route};
 
 use crate::{
     models::MaterialSort,
@@ -22,7 +22,7 @@ pub fn router() -> Router<AppState> {
 
 /// The page's actions for the root skill in `main.rs`.
 pub fn actions() -> String {
-    vixen::skill![
+    ilek::skill![
         SearchMaterials,
         MaterialOptions,
         CreateMaterial,

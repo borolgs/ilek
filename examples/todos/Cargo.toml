@@ -18,7 +18,7 @@ serde = { workspace = true }
 strum = { workspace = true, features = ["derive"] }
 tokio = { workspace = true }
 
-axum-vixen = { path = "../../vixen", features = ["agent"] }
+ilek = { path = "../../ilek", features = ["agent"] }
 
 [build-dependencies]
-axum-vixen = { path = "../../vixen" }
+ilek = { path = "../../ilek" }

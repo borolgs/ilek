@@ -1,5 +1,5 @@
+use ilek::{After, Page};
 use rusqlite::{Connection, OptionalExtension, Row, ToSql, named_params, params};
-use vixen::{After, Page};
 
 use super::{
     list::IssueSearch,

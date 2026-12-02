@@ -1,5 +1,5 @@
+use ilek::{After, Page};
 use rusqlite::{Connection, OptionalExtension, Row};
-use vixen::{After, Page};
 
 use crate::models::{Category, Picked, ProductSort, Selection};
 
