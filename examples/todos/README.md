@@ -3,9 +3,11 @@
 A small ilek app: a todo list on one page, kept in axum state. Read
 `src/pages/todos/mod.rs` top to bottom. `examples/counter` is the step before it.
 
+Requires Rust and Bun. Run from the repository root:
+
 ```bash
-bun install           # once, for htmx
-cargo run -p todos    # http://127.0.0.1:4001/
+bun install --frozen-lockfile
+cargo run -p todos   # http://127.0.0.1:4001/
 ```
 
 ## What to look for

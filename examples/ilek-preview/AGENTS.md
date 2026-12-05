@@ -1,6 +1,6 @@
 # ilek-preview
 
-WASM demo for the documentation site. `bun test` checks the walkthrough's
+WASM demo for the documentation site. `mise run test:web` checks the walkthrough's
 source ranges; check changed flows in the browser too. Edit `src/` and `web/`,
 not `dist/`.
 
@@ -13,7 +13,7 @@ not `dist/`.
 - `web/flow/scenarios/{hello,counter,todos}.ts`: per-example `scenarios` and `startLine`.
 - `web/flow/flow.ts`, `web/flow/ranges.ts`: shared player, step types, and range parser.
 - `web/style.css`, `web/flow/flow.css`: layout and flow styles; `flow.css` is the CSS entry.
-- `../../site/build.sh`: builds this preview and copies `dist/` into the site.
+- `../../mise.toml`: preview builds, tests, and copying `dist/` into the site.
 
 ## Update an example's flow
 
@@ -43,18 +43,18 @@ Tab switches reset flow marks, not demo DOM or WASM state.
 
 ## Build and preview
 
-Requires Bun, Python 3, Rust with `wasm32-unknown-unknown`, and `wasm-pack`
-(version pinned in `../../.github/workflows/ci.yml`). Run `bun install` at the
-repository root, then from this directory:
+Tool setup is in the root README. Run from the repository root or this directory:
 
 ```sh
-bun run build
-bun run serve
+mise run preview:build
+mise run preview:serve
 ```
 
-Open <http://127.0.0.1:4007/>. After web-only changes, `bun run build:web`
-runs TypeScript checking, tests the source ranges, and rebundles JS/CSS. Any Rust change needs
-`bun run build`, including changes to displayed source.
+The serve task also builds the preview. Open <http://127.0.0.1:4007/>.
+Use `mise run preview:serve --port 4008` if that port is occupied.
+After web-only changes, `mise run preview:build:web` runs TypeScript checking,
+tests the source ranges, and rebundles JS/CSS. Any Rust change needs
+`mise run preview:build`, including changes to displayed source.
 
 Check the changed action and its response branches with Animate on and off;
 check bookmarks and tab switching. For the embedded site, see

@@ -2,8 +2,10 @@
 
 A one-page issue tracker with inline editing, backed by in-memory SQLite.
 
+Requires Rust and Bun. Run from the repository root:
+
 ```bash
-bun install            # once, for the frontend dependencies
+bun install --frozen-lockfile
 cargo run -p backlog   # http://127.0.0.1:4006/
 ```
 

@@ -6,7 +6,6 @@
     "examples/*"
   ],
   "dependencies": {
-    "@biomejs/biome": "^2.5.12",
     "@types/bun": "latest"
   }
 }

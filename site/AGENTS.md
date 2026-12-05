@@ -1,22 +1,16 @@
 # Site
 
-Requires Rust and Bun. Run from the repository root:
+Use mise from the repository root or this directory:
 
 ```bash
-# One-time setup; versions match .github/workflows/pages.yml
-rustup target add wasm32-unknown-unknown
-cargo install wasm-pack --version 0.15.1 --locked
-cargo install --locked --git https://github.com/getzola/zola --tag v0.23.6
-bun install --frozen-lockfile
-
-# Build and preview
-cd site
-./build.sh
-zola serve
+mise run site:build
+mise run site:serve
 ```
 
+Both tasks build the WASM preview and copy its assets into `site/static/demo/`.
+Tool setup is in the root README; don't install separate versions here.
 Output: `site/dist/`. Preview: <http://127.0.0.1:1111/>.
-After WASM changes, stop the server, rerun `./build.sh`, and restart `zola serve`.
+After WASM changes, stop the server and rerun `mise run site:serve`.
 
 ## Recording `static/demo.gif`
 

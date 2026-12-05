@@ -11,6 +11,16 @@ The packages are `ilek`, `ilek-macros`, and `ilek-bundler` (what `-p`
 takes). Cargo names their crates `ilek`, `ilek_macros`, and `ilek_bundler`.
 Macros emit `::ilek::` paths, so consumers must use the dependency name `ilek`.
 
+## Tooling
+
+Use mise tasks; see `README.md#development` for first-time setup.
+`mise run check` matches CI; `mise run fmt` applies formatting and safe Biome
+fixes. Run individual checks with `mise run lint`, `mise run test`, or
+`mise run check:wasm`. Use `mise exec -- <command>` for ad hoc commands.
+Keep tool pins in `mise.toml`, except Rust's version, components, and targets
+in `rust-toolchain.toml`; mise reads that file. Regenerate `mise.lock` with
+`mise lock` after changing pins.
+
 ## Layout
 
 - `site/` — the Zola site with an embedded WASM preview.
@@ -35,20 +45,20 @@ Macros emit `::ilek::` paths, so consumers must use the dependency name `ilek`.
   `ILEK_BASE_PATH` when `Config::base_path` is set.
 - `examples/todos/` — a small app: a todo list in `pages/todos/mod.rs` with
   its `index.ts` beside it, and the agent skill at `/llms.txt`.
-  `cargo run -p todos` → <http://127.0.0.1:4001/>.
+  `mise run dev todos` → <http://127.0.0.1:4001/>.
 - `examples/counter/` — the smallest app: a counter in one `main.rs` with
   `index.ts` and `index.css` beside it; `build.rs` points `entry_glob` at
-  `src/index.ts`. `cargo run -p counter` → <http://127.0.0.1:4002/>.
+  `src/index.ts`. `mise run dev counter` → <http://127.0.0.1:4002/>.
 - `examples/config/` — demonstrates `Config::base_path`, `ilek::mount!` and
   `asset!`.
-  `cargo run -p config` → <http://127.0.0.1:4004/config/>.
+  `mise run dev config` → <http://127.0.0.1:4004/config/>.
 - `examples/components/` — the `basecoatui` toaster, drawer and dialog.
-  `cargo run -p components` → <http://127.0.0.1:4003/>.
+  `mise run dev components` → <http://127.0.0.1:4003/>.
 - `examples/shop/` — a catalog plus product and material admin pages over
   in-memory SQLite, demonstrating `Paged`, `Combobox`, `ReqCtx` and a three-page
   agent skill at `/llms.txt`.
-  `cargo run -p shop` → <http://127.0.0.1:4005/>.
+  `mise run dev shop` → <http://127.0.0.1:4005/>.
 - `examples/backlog/` — a one-page issue tracker over in-memory SQLite,
   demonstrating inline cell editing, a sortable `Paged` table,
   `HxCurrentQuery` and the agent skill at `/llms.txt`.
-  `cargo run -p backlog` → <http://127.0.0.1:4006/>.
+  `mise run dev backlog` → <http://127.0.0.1:4006/>.

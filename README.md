@@ -329,7 +329,7 @@ or `.rewrite()` to edit the generated text.
 
 #### Example prompt
 
-With [`examples/todos`][todos] running (`cargo run -p todos`), give an agent
+With [`examples/todos`][todos] running (`mise run dev todos`), give an agent
 with shell access a task and the instructions URL:
 
 ```text
@@ -352,6 +352,27 @@ ilek requires htmx **4.0.1 or later**.
 | [`ilek`][ilek] | the facade crate, imported as `ilek` — provides `hx` for htmx 4 headers and types; re-exports `maud`, `axum_extra::routing`, the bundler's `build` and `Config`, plus the macros |
 | [`ilek-macros`][ilek-macros] | [`#[action]`][action], [`#[route]`][route], [`#[id]`][id], [`#[fragment]`][fragment], [`#[derive(ReqCtx)]`][req-ctx], [`assets!`][assets], [`asset!`][asset], [`assets_router!`][assets_router] |
 | [`ilek-bundler`][ilek-bundler] | the `build.rs` helper behind `ilek::build` and `ilek::Config`; bundles per-page TS and CSS with Bun and copies static files under hashed names |
+
+## Development
+
+```bash
+# https://mise.jdx.dev/getting-started.html
+curl -fsSL https://mise.run | sh
+
+mise trust
+mise install --locked
+mise run setup
+
+mise tasks                  # list commands
+mise run fmt                # format Rust; format and safely fix frontend files
+mise run lint               # Rust formatting, native Clippy, Biome, TypeScript
+mise run test               # Rust tests, doctests, and Bun tests
+mise run check              # all CI checks, including WASM and API docs
+mise run build              # native workspace
+mise run dev backlog        # http://127.0.0.1:4006/
+mise run preview:serve      # standalone WASM demo: http://127.0.0.1:4007/
+mise run site:serve         # documentation site: http://127.0.0.1:1111/
+```
 
 ## Examples
 
@@ -376,13 +397,12 @@ with inline cell editing, a sortable [`Paged`][paged] table, bulk actions,
 undoable deletes, and an agent skill at `/llms.txt`.
 
 ```bash
-bun install                      # once, for the frontend deps
-cargo run -p counter             # http://127.0.0.1:4002/
-cargo run -p todos               # http://127.0.0.1:4001/
-cargo run -p components          # http://127.0.0.1:4003/
-cargo run -p config              # http://127.0.0.1:4004/config/
-cargo run -p shop                # http://127.0.0.1:4005/
-cargo run -p backlog             # http://127.0.0.1:4006/
+mise run dev counter       # http://127.0.0.1:4002/
+mise run dev todos         # http://127.0.0.1:4001/
+mise run dev components    # http://127.0.0.1:4003/
+mise run dev config        # http://127.0.0.1:4004/config/
+mise run dev shop          # http://127.0.0.1:4005/
+mise run dev backlog       # http://127.0.0.1:4006/
 ```
 
 [action]: https://docs.rs/ilek/latest/ilek/attr.action.html

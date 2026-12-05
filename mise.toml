@@ -1,0 +1,152 @@
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "macos-x64"]
+
+[tools]
+bun = "1.4.4"
+biome = "2.5.12"
+"github:wasm-bindgen/wasm-pack" = "0.15.1"
+zola = "0.23.6"
+
+[tasks.setup]
+description = "Install locked frontend dependencies"
+run = "bun install --frozen-lockfile"
+
+[tasks.fmt]
+description = "Format Rust and frontend files, and apply safe Biome fixes"
+depends = ["fmt:rust", "fmt:web"]
+
+[tasks."fmt:rust"]
+description = "Format Rust"
+run = "cargo fmt --all"
+
+[tasks."fmt:web"]
+description = "Format frontend files and apply safe Biome fixes"
+run = "biome check --write ."
+
+[tasks."fmt:check"]
+description = "Check Rust formatting without changing files"
+run = "cargo fmt --all --check"
+
+[tasks.lint]
+description = "Check formatting, native Clippy, Biome, and TypeScript"
+depends = ["fmt:check", "lint:rust", "lint:web", "typecheck"]
+
+[tasks."lint:rust"]
+description = "Run Clippy on the native workspace"
+depends = ["setup"]
+run = "cargo clippy --workspace --all-targets --locked -- -D warnings"
+
+[tasks."lint:web"]
+description = "Check frontend formatting, imports, and lint rules"
+run = "biome ci ."
+
+[tasks."lint:wasm"]
+description = "Run Clippy on the browser target"
+depends = ["setup"]
+run = "cargo clippy -p ilek-preview --target wasm32-unknown-unknown --locked -- -D warnings"
+
+[tasks.typecheck]
+description = "Check the preview's TypeScript"
+depends = ["setup"]
+dir = "examples/ilek-preview"
+run = "bun x --bun --no-install tsc --noEmit"
+
+[tasks.test]
+description = "Run Rust and frontend tests"
+depends = ["test:rust", "test:web"]
+
+[tasks."test:rust"]
+description = "Run workspace tests, including doctests"
+depends = ["setup"]
+run = "cargo test --workspace --locked"
+
+[tasks."test:web"]
+description = "Run Bun tests"
+depends = ["setup"]
+run = "bun test"
+
+[tasks.docs]
+description = "Build API documentation with warnings denied"
+depends = ["setup"]
+env = { RUSTDOCFLAGS = "-D warnings" }
+run = "cargo doc --no-deps --locked -p ilek -p ilek-macros -p ilek-bundler"
+
+[tasks.check]
+description = "Run all CI checks, including the WASM build"
+run = [{ task = "check:native" }, { task = "check:wasm" }]
+
+[tasks."check:native"]
+description = "Run the native CI job"
+run = [{ task = "lint" }, { task = "test" }, { task = "docs" }]
+
+[tasks."check:wasm"]
+description = "Run the WASM CI job"
+run = [{ task = "lint:wasm" }, { task = "preview:build" }]
+
+[tasks.build]
+description = "Build the native workspace"
+depends = ["setup"]
+run = "cargo build --workspace --locked"
+
+[tasks.dev]
+description = "Run an example app (defaults to counter)"
+depends = ["setup"]
+usage = 'arg "[example]" default="counter" { choices "counter" "todos" "components" "config" "shop" "backlog" }'
+run = 'cargo run --locked -p "${usage_example?}"'
+
+[tasks."preview:build"]
+description = "Build the standalone WASM preview from scratch"
+depends = ["setup"]
+dir = "examples/ilek-preview"
+run = ["rm -rf dist", { task = "preview:build:wasm" }, { task = "preview:build:web" }]
+
+[tasks."preview:build:wasm"]
+description = "Compile the preview's Rust to WASM"
+depends = ["setup"]
+dir = "examples/ilek-preview"
+run = "wasm-pack build --target web --out-dir dist/pkg --out-name ilek_preview --release --locked"
+
+[tasks."preview:build:web"]
+description = "Check, test, and bundle the preview's web assets"
+depends = ["typecheck", "test:web"]
+dir = "examples/ilek-preview"
+run = """
+mkdir -p dist
+cp web/index.html ../../site/static/theme.css dist/
+bun build web/main.ts web/site-highlight.ts --target browser --external ./pkg/ilek_preview.js --outdir dist --splitting
+bun build web/flow/flow.css --outfile dist/style.css
+touch dist/.nojekyll
+"""
+
+[tasks."preview:serve"]
+description = "Build and serve the standalone preview at http://127.0.0.1:4007"
+depends = ["preview:build"]
+dir = "examples/ilek-preview"
+usage = 'flag "--port <port>" default="4007"'
+run = 'bun x --bun --no-install serve dist --no-clipboard --no-port-switching --listen "tcp://127.0.0.1:${usage_port?}"'
+
+[tasks."site:assets"]
+description = "Build and copy the embedded preview into the site"
+hide = true
+depends = ["preview:build"]
+dir = "site"
+run = """
+rm -rf static/demo
+mkdir -p static/demo
+cp -R ../examples/ilek-preview/dist/. static/demo/
+# The homepage embeds the demo; omit its standalone page and duplicate theme.
+rm static/demo/index.html static/demo/theme.css
+"""
+
+[tasks."site:build"]
+description = "Build the documentation site into site/dist"
+depends = ["site:assets"]
+dir = "site"
+run = "zola build"
+
+[tasks."site:serve"]
+description = "Build the embedded preview and serve the site at http://127.0.0.1:1111"
+depends = ["site:assets"]
+dir = "site"
+run = "zola serve"

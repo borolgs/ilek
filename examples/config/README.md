@@ -2,8 +2,10 @@
 
 A ilek app served under a base path, `/config`.
 
+Requires Rust and Bun. Run from the repository root:
+
 ```bash
-bun install           # once, for htmx
+bun install --frozen-lockfile
 cargo run -p config   # http://127.0.0.1:4004/config/
 ```
 

@@ -2,8 +2,10 @@
 
 A catalog with product and material admin pages, backed by in-memory SQLite.
 
+Requires Rust and Bun. Run from the repository root:
+
 ```bash
-bun install         # once, for the frontend dependencies
+bun install --frozen-lockfile
 cargo run -p shop   # http://127.0.0.1:4005/
 ```
 

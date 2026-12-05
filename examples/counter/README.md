@@ -2,8 +2,10 @@
 
 Minimal ilek app: one counter, one Rust file.
 
+Requires Rust and Bun. Run from the repository root:
+
 ```bash
-bun install            # once, for htmx
+bun install --frozen-lockfile
 cargo run -p counter   # http://127.0.0.1:4002/
 ```
 

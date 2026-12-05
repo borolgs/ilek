@@ -20,27 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - uses: jdx/mise-action@v5
       - uses: Swatinem/rust-cache@v2
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: cargo fmt --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
-      - run: cargo doc --no-deps --locked -p ilek -p ilek-macros -p ilek-bundler
-        env:
-          RUSTDOCFLAGS: -D warnings
-      - run: bunx biome ci .
+      - run: mise run check:native
 
   wasm:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - run: rustup target add wasm32-unknown-unknown
+      - uses: jdx/mise-action@v5
       - uses: Swatinem/rust-cache@v2
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: cargo install wasm-pack --version 0.15.1 --locked
-      - run: cargo clippy -p ilek-preview --target wasm32-unknown-unknown --locked -- -D warnings
-      - run: bun run --cwd examples/ilek-preview build
+      - run: mise run check:wasm

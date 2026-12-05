@@ -4,3 +4,5 @@ dist
 /site/static/demo/
 wip
 .DS_Store
+/mise.local.toml
+/mise.local.lock

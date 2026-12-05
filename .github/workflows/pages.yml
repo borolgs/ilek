@@ -21,17 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - run: rustup target add wasm32-unknown-unknown
+      - uses: jdx/mise-action@v5
       - uses: Swatinem/rust-cache@v2
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: cargo install wasm-pack --version 0.15.1 --locked
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: zola@0.23.6
-      - run: ./build.sh
-        working-directory: site
+      - run: mise run site:build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist

@@ -2,19 +2,12 @@
   "name": "ilek-preview",
   "private": true,
   "type": "module",
-  "scripts": {
-    "build": "rm -rf dist && bun run build:wasm && bun run build:web",
-    "build:wasm": "wasm-pack build --target web --out-dir dist/pkg --out-name ilek_preview --release --locked",
-    "build:web": "bun run typecheck && bun run test && mkdir -p dist && cp web/index.html ../../site/static/theme.css dist/ && bun build web/main.ts web/site-highlight.ts --target browser --external ./pkg/ilek_preview.js --outdir dist --splitting && bun build web/flow/flow.css --outfile dist/style.css && touch dist/.nojekyll",
-    "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "serve": "bunx --bun serve dist --listen tcp://127.0.0.1:4007"
-  },
   "dependencies": {
     "htmx.org": "4.0.2",
     "sugar-high": "2.7.0"
   },
   "devDependencies": {
+    "serve": "14.2.8",
     "typescript": "^7.0.2"
   }
 }

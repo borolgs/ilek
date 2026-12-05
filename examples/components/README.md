@@ -2,8 +2,10 @@
 
 Basecoat widgets driven by ilek actions and partial responses.
 
+Requires Rust and Bun. Run from the repository root:
+
 ```bash
-bun install               # once, for the frontend dependencies
+bun install --frozen-lockfile
 cargo run -p components   # http://127.0.0.1:4003/
 ```
 
