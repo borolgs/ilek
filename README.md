@@ -185,12 +185,10 @@ The default `build.ts`, next to `Cargo.toml`, exports `Bun.build` options or a
 function returning them. Use it for plugins, `define` and extra `entrypoints`;
 ilek owns `root`, `outdir`, `metafile` and `naming`. Leave `publicPath` unset.
 
-For an app served from `/app/`, set `base_path` to `"/app"`. Keep route paths
-unprefixed and wrap the router in `ilek::mount!`; it serves the router at
-`/app/` and redirects `/app` to `/app/`. `#[action]`, `assets!`, `asset!` and
-`#[route]` include the prefix in rendered URLs. Use [`href!`][href] where a
-string is required, such as `Redirect::to`. See
-[`examples/config`][config-example] for a complete app served from `/config/`.
+Set `base_path` to `"/app"`, keep routes unprefixed, and wrap the router in
+`ilek::mount!`. The root is `/app/`; `/app` redirects there. Route, action,
+and asset macros prefix their URLs; use [`href!`][href] for string contexts.
+See [`examples/config`][config-example].
 
 ### Basecoat
 

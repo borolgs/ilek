@@ -32,6 +32,12 @@ impl<T: Display> Render for Href<T> {
     }
 }
 
+impl<T: Display> From<Href<T>> for String {
+    fn from(value: Href<T>) -> Self {
+        value.to_string()
+    }
+}
+
 /// `path` behind [`base_path!`](crate::base_path!), for `Redirect::to` and
 /// other string contexts. In markup, a [`#[route]`](macro@crate::route)
 /// type already renders as its link.

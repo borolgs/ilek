@@ -75,9 +75,11 @@ macro_rules! mount {
 #[cfg(test)]
 mod tests {
     use axum::{
-        body::Body,
-        http::{Request, StatusCode, header::LOCATION},
-        response::Response,
+        body::{Body, to_bytes},
+        extract::{MatchedPath, OriginalUri, State},
+        http::{HeaderValue, Method, Request, StatusCode, header::LOCATION},
+        middleware::{self, Next},
+        routing::post,
     };
     use tower::ServiceExt;
 
@@ -104,30 +106,145 @@ mod tests {
         base_path(Some("app"));
     }
 
-    async fn send(router: Router, uri: &str) -> Response {
-        router
-            .oneshot(Request::get(uri).body(Body::empty()).unwrap())
-            .await
-            .unwrap()
+    #[tokio::test]
+    async fn url_matching_and_redirects() {
+        let app = Router::new()
+            .route("/", get(|| async { "root" }))
+            .route("/x", get(|| async { "child" }));
+        let cases = [
+            ("", "/", 200, None, "root"),
+            ("/app", "/app", 308, Some("/app/"), ""),
+            (
+                "/app",
+                "/app?q=a%2Fb&q=two",
+                308,
+                Some("/app/?q=a%2Fb&q=two"),
+                "",
+            ),
+            ("/app", "/app?", 308, Some("/app/?"), ""),
+            ("/app", "/app/", 200, None, "root"),
+            ("/app", "/app/?q=a%2Fb&q=two", 200, None, "root"),
+            ("/app", "/app/?", 200, None, "root"),
+            ("/app", "/app/x", 200, None, "child"),
+            ("/app", "/x", 404, None, ""),
+            ("/app", "/application/x", 404, None, ""),
+            ("/app", "/app/x/", 404, None, ""),
+        ];
+        let mut replies = Vec::new();
+        for (base, uri, ..) in cases {
+            replies.push(send(mount(base, app.clone()), Method::GET, uri).await);
+        }
+        let expected = cases.map(|(_, _, code, location, body)| {
+            (
+                code,
+                location.map(HeaderValue::from_static),
+                body.to_owned(),
+            )
+        });
+        assert_eq!(replies, expected);
     }
 
     #[tokio::test]
-    async fn mounts_under_the_base_and_redirects_the_bare_base() {
-        let app = || {
-            Router::new()
-                .route("/", get(|| async { "root" }))
-                .route("/x", get(|| async { "x" }))
+    async fn matched_paths_reach_handlers_and_middleware() {
+        let matched = |path: MatchedPath| async move { path.as_str().to_owned() };
+        let app = Router::new()
+            .route("/", get(matched))
+            .route("/items/{id}", get(matched));
+        let inspect =
+            middleware::from_fn(move |path: MatchedPath, _: Request<Body>, _: Next| matched(path));
+        let routers = [
+            mount("/app", app.clone()),
+            mount("/app", app.clone().layer(inspect.clone())),
+            mount("/app", app).layer(inspect),
+        ];
+        let cases = [("/app/", "/app/"), ("/app/items/42", "/app/items/{id}")];
+        let expected: Vec<_> = cases
+            .repeat(routers.len())
+            .into_iter()
+            .map(|(_, path)| (200, None, path.to_owned()))
+            .collect();
+        let mut replies = Vec::new();
+        for router in routers {
+            for (uri, _) in cases {
+                replies.push(send(router.clone(), Method::GET, uri).await);
+            }
+        }
+        assert_eq!(replies, expected);
+    }
+
+    #[tokio::test]
+    async fn fallback_inheritance() {
+        let app = Router::new().route("/present", get(|| async { "present" }));
+        let outer = || async { (StatusCode::IM_A_TEAPOT, "outer") };
+        let inner = || async { (StatusCode::NOT_FOUND, "inner") };
+        let inherited = mount("/app", app.clone()).fallback(outer);
+        let overridden = mount("/app", app.fallback(inner)).fallback(outer);
+        let mut replies = Vec::new();
+        for router in [inherited, overridden] {
+            for uri in ["/app/", "/app/missing"] {
+                replies.push(send(router.clone(), Method::GET, uri).await);
+            }
+        }
+        let expected = [
+            (418, "outer"),
+            (418, "outer"),
+            (404, "inner"),
+            (404, "inner"),
+        ]
+        .map(|(code, body)| (code, None, body.to_owned()));
+        assert_eq!(replies, expected);
+    }
+
+    #[tokio::test]
+    async fn root_post_behavior() {
+        let router =
+            mount("/app", Router::new().route("/", post(echo))).with_state("configured state");
+        let preserved = "configured state|/app/?x=a%2Fb&x=two|/?x=a%2Fb&x=two|payload";
+        let cases = [
+            (Method::POST, "/app?x=a%2Fb&x=two", 405, ""),
+            (Method::POST, "/app/?x=a%2Fb&x=two", 201, preserved),
+            (Method::GET, "/app/", 405, ""),
+        ];
+        let mut replies = Vec::new();
+        for (method, uri, ..) in &cases {
+            replies.push(send(router.clone(), method.clone(), uri).await);
+        }
+        assert_eq!(
+            replies,
+            cases.map(|(_, _, code, body)| (code, None, body.to_owned()))
+        );
+    }
+
+    async fn send(router: Router, method: Method, uri: &str) -> (u16, Option<HeaderValue>, String) {
+        let body = if method == Method::POST {
+            "payload"
+        } else {
+            ""
         };
+        let request = Request::builder()
+            .method(method)
+            .uri(uri)
+            .body(Body::from(body))
+            .expect("valid request");
+        let response = router.oneshot(request).await.expect("infallible router");
+        let (parts, body) = response.into_parts();
+        let body = to_bytes(body, 1024).await.expect("test response body");
+        (
+            parts.status.as_u16(),
+            parts.headers.get(LOCATION).cloned(),
+            String::from_utf8(body.to_vec()).expect("UTF-8 response"),
+        )
+    }
 
-        assert_eq!(send(mount("", app()), "/").await.status(), StatusCode::OK);
-
-        let mounted = || mount("/app", app());
-        assert_eq!(send(mounted(), "/app/").await.status(), StatusCode::OK);
-        assert_eq!(send(mounted(), "/app/x").await.status(), StatusCode::OK);
-        assert_eq!(send(mounted(), "/x").await.status(), StatusCode::NOT_FOUND);
-
-        let res = send(mounted(), "/app?q=1").await;
-        assert_eq!(res.status(), StatusCode::PERMANENT_REDIRECT);
-        assert_eq!(res.headers()[LOCATION], "/app/?q=1");
+    async fn echo(
+        State(state): State<&'static str>,
+        OriginalUri(original): OriginalUri,
+        uri: Uri,
+        body: String,
+    ) -> (StatusCode, String) {
+        (
+            StatusCode::CREATED,
+            format!("{state}|{original}|{uri}|{body}"),
+        )
     }
 }

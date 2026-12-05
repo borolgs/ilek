@@ -44,6 +44,17 @@ const CONFIG_ENV_VARS: [&str; 7] = [
 #[derive(Debug, Clone)]
 pub struct Config {
     /// URL prefix the app is served under, e.g. `/app`. Empty by default.
+    ///
+    /// Setting this field in `build.rs` only configures that crate. If several
+    /// crates in your app use ilek's URL macros, set `ILEK_BASE_PATH` for the
+    /// whole Cargo build instead:
+    ///
+    /// ```sh
+    /// ILEK_BASE_PATH=/app cargo build
+    /// ```
+    ///
+    /// Use `Config::default()` (or `..Default::default()`) without overriding
+    /// this field, so the bundler and URL macros use the same prefix.
     pub base_path: String,
     /// Bun executable (`bun` by default).
     pub bun_cmd: String,
