@@ -4,6 +4,7 @@ members = [
     "ilek",
     "ilek-bundler",
     "ilek-macros",
+    "ilek-kit",
     "examples/counter",
     "examples/todos",
     "examples/components",

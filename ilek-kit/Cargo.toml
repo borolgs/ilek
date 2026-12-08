@@ -1,0 +1,45 @@
+[package]
+name = "ilek-kit"
+edition.workspace = true
+version.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/ilek-kit/latest/ilek_kit/"
+publish = false
+description = "Application helpers for ilek, starting with async SQLite access and migrations."
+keywords = ["axum", "sqlite", "database", "async"]
+categories = ["web-programming"]
+
+[lints]
+workspace = true
+
+[features]
+# SQLite is optional, but it's the only database backend planned for the
+# foreseeable future.
+default = ["sqlite"]
+sqlite = [
+    "rusqlite",
+    "rusqlite_migration",
+    "honker-core"
+]
+testing = []
+
+[dependencies]
+tokio = { workspace = true }
+
+thiserror = "2.0.18"
+
+rusqlite = { version = "0.40.2", optional = true, features = [
+  "bundled",
+  "chrono",
+  "uuid",
+  "serde_json",
+  "functions",
+  "blob",
+  "trace"
+] }
+rusqlite_migration = { version = "~2.6.0", optional = true }
+
+honker-core = { version = "0.5", optional = true }
