@@ -1,7 +1,6 @@
 use axum::extract::{FromRef, FromRequestParts, State};
 use ilek::ReqCtx;
-
-use crate::db::Db;
+use ilek_kit::db::Db;
 
 #[derive(FromRef, Clone)]
 pub struct AppState {

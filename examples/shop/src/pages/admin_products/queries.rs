@@ -1,5 +1,5 @@
 use ilek::{After, Page};
-use rusqlite::{Connection, OptionalExtension, Row};
+use ilek_kit::db::{self, Connection, OptionalExtension, Row, rusqlite};
 
 use crate::models::{Category, Picked, ProductSort, Selection};
 
@@ -57,7 +57,7 @@ fn product(row: &Row) -> rusqlite::Result<Product> {
 pub fn search_products(
     conn: &Connection,
     query: &ProductQuery,
-) -> anyhow::Result<Page<Product, After<i64>>> {
+) -> Result<Page<Product, After<i64>>, db::Error> {
     let pattern = query
         .q
         .trim()
@@ -107,7 +107,7 @@ pub fn search_products(
     Ok(page.map(|(product, _)| product))
 }
 
-pub fn product_by_id(conn: &Connection, id: i64) -> anyhow::Result<Option<Product>> {
+pub fn product_by_id(conn: &Connection, id: i64) -> Result<Option<Product>, db::Error> {
     let product = conn
         .query_row(
             &format!("select {PRODUCT_COLUMNS} from products where id = ?1"),
@@ -120,7 +120,7 @@ pub fn product_by_id(conn: &Connection, id: i64) -> anyhow::Result<Option<Produc
 }
 
 /// Whether a product other than `except` already uses `slug`.
-pub fn slug_taken(conn: &Connection, slug: &str, except: Option<i64>) -> anyhow::Result<bool> {
+pub fn slug_taken(conn: &Connection, slug: &str, except: Option<i64>) -> Result<bool, db::Error> {
     let taken = conn
         .query_row(
             "select 1 from products where slug = ?1 and id is not ?2",
@@ -134,7 +134,7 @@ pub fn slug_taken(conn: &Connection, slug: &str, except: Option<i64>) -> anyhow:
 }
 
 /// A product's materials as the picker takes them.
-pub fn product_materials(conn: &Connection, product_id: i64) -> anyhow::Result<Selection> {
+pub fn product_materials(conn: &Connection, product_id: i64) -> Result<Selection, db::Error> {
     let mut stmt = conn.prepare(
         "select m.id, m.name from product_materials pm
              join materials m on m.id = pm.material_id
@@ -154,7 +154,7 @@ pub fn product_materials(conn: &Connection, product_id: i64) -> anyhow::Result<S
     Ok(Selection(picked))
 }
 
-pub fn insert_product(conn: &Connection, input: &ProductInput) -> anyhow::Result<i64> {
+pub fn insert_product(conn: &Connection, input: &ProductInput) -> Result<i64, db::Error> {
     conn.execute(
         "insert into products (slug, name, tagline, category, price_cents, in_stock)
              values (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -171,7 +171,7 @@ pub fn insert_product(conn: &Connection, input: &ProductInput) -> anyhow::Result
     Ok(conn.last_insert_rowid())
 }
 
-pub fn update_product(conn: &Connection, id: i64, input: &ProductInput) -> anyhow::Result<()> {
+pub fn update_product(conn: &Connection, id: i64, input: &ProductInput) -> Result<(), db::Error> {
     conn.execute(
         "update products
              set slug = ?2, name = ?3, tagline = ?4, category = ?5, price_cents = ?6, in_stock = ?7
@@ -195,7 +195,7 @@ pub fn replace_product_materials(
     conn: &Connection,
     product_id: i64,
     material_ids: &[i64],
-) -> anyhow::Result<()> {
+) -> Result<(), db::Error> {
     conn.execute(
         "delete from product_materials where product_id = ?1",
         (product_id,),
@@ -212,6 +212,6 @@ pub fn replace_product_materials(
     Ok(())
 }
 
-pub fn delete_product(conn: &Connection, id: i64) -> anyhow::Result<usize> {
+pub fn delete_product(conn: &Connection, id: i64) -> Result<usize, db::Error> {
     Ok(conn.execute("delete from products where id = ?1", (id,))?)
 }

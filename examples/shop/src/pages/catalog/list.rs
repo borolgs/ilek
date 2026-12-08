@@ -62,11 +62,11 @@ async fn load(search: &SearchCatalog) -> anyhow::Result<Page<Product, After<i64>
         after: search.after.clone(),
     };
 
-    ctx()
+    Ok(ctx()
         .db
         .call(move |conn| search_products(conn, &query))
         .await
-        .inspect_err(|err| tracing::error!("search catalog: {err:#}"))
+        .inspect_err(|err| tracing::error!("search catalog: {err:#}"))?)
 }
 
 #[fragment]
@@ -110,14 +110,11 @@ mod tests {
     use ilek::testing;
 
     use super::*;
-    use crate::{db::Db, schema::SCHEMA, state::Ctx};
+    use crate::{db::open_in_memory, state::Ctx};
 
     #[tokio::test]
     async fn search_filters_by_query() {
-        let db = Db::open_in_memory().unwrap();
-        db.call(|conn| Ok(conn.execute_batch(SCHEMA)?))
-            .await
-            .unwrap();
+        let db = open_in_memory();
 
         let query = SearchCatalog {
             q: "kettle".into(),

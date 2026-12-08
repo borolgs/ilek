@@ -75,11 +75,11 @@ async fn load(search: &SearchMaterials) -> anyhow::Result<Page<Material, After<i
         after: search.after.clone(),
     };
 
-    ctx()
+    Ok(ctx()
         .db
         .call(move |conn| search_materials(conn, &query))
         .await
-        .inspect_err(|err| tracing::error!("search materials: {err:#}"))
+        .inspect_err(|err| tracing::error!("search materials: {err:#}"))?)
 }
 
 fn materials_search_form(search: &SearchMaterials) -> Markup {

@@ -4,15 +4,13 @@ use axum::{Router, middleware};
 use ilek::agent::Skill;
 
 use crate::{
-    db::Db,
-    schema::SCHEMA,
+    db::open_in_memory,
     state::{AppState, Ctx},
 };
 
 mod db;
 mod models;
 mod pages;
-mod schema;
 mod state;
 
 const ADDR: &str = "127.0.0.1:4005";
@@ -36,15 +34,7 @@ static SKILL: LazyLock<Skill> = LazyLock::new(|| {
 async fn main() {
     tracing_subscriber::fmt::init();
 
-    let db = Db::open_in_memory().expect("failed to open the in-memory sqlite database");
-
-    db.call(|conn| {
-        conn.pragma_update(None, "foreign_keys", "ON")?;
-        conn.execute_batch(SCHEMA)?;
-        Ok(())
-    })
-    .await
-    .expect("failed to prepare the sqlite database");
+    let db = open_in_memory();
 
     let state = AppState { db };
 

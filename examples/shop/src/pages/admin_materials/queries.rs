@@ -1,5 +1,5 @@
 use ilek::{After, Page};
-use rusqlite::{Connection, OptionalExtension, Row};
+use ilek_kit::db::{self, Connection, OptionalExtension, Row, rusqlite};
 
 use crate::models::MaterialSort;
 
@@ -38,7 +38,7 @@ fn material(row: &Row) -> rusqlite::Result<Material> {
 pub fn search_materials(
     conn: &Connection,
     query: &MaterialQuery,
-) -> anyhow::Result<Page<Material, After<i64>>> {
+) -> Result<Page<Material, After<i64>>, db::Error> {
     let pattern = query
         .q
         .trim()
@@ -89,7 +89,7 @@ pub fn material_options(
     conn: &Connection,
     q: &str,
     after: Option<&After<i64>>,
-) -> anyhow::Result<Page<Material, After<i64>>> {
+) -> Result<Page<Material, After<i64>>, db::Error> {
     let pattern = q
         .trim()
         .replace('\\', "\\\\")
@@ -122,7 +122,7 @@ pub fn material_options(
     }))
 }
 
-pub fn material_by_id(conn: &Connection, id: i64) -> anyhow::Result<Option<Material>> {
+pub fn material_by_id(conn: &Connection, id: i64) -> Result<Option<Material>, db::Error> {
     let material = conn
         .query_row(
             &format!("select {MATERIAL_COLUMNS} from materials where id = ?1"),
@@ -135,7 +135,7 @@ pub fn material_by_id(conn: &Connection, id: i64) -> anyhow::Result<Option<Mater
 }
 
 /// Whether a material other than `except` already has `name`.
-pub fn name_taken(conn: &Connection, name: &str, except: Option<i64>) -> anyhow::Result<bool> {
+pub fn name_taken(conn: &Connection, name: &str, except: Option<i64>) -> Result<bool, db::Error> {
     let taken = conn
         .query_row(
             "select 1 from materials where name = ?1 collate nocase and id is not ?2",
@@ -148,7 +148,7 @@ pub fn name_taken(conn: &Connection, name: &str, except: Option<i64>) -> anyhow:
     Ok(taken)
 }
 
-pub fn insert_material(conn: &Connection, input: &MaterialInput) -> anyhow::Result<()> {
+pub fn insert_material(conn: &Connection, input: &MaterialInput) -> Result<(), db::Error> {
     conn.execute(
         "insert into materials (name, care) values (?1, ?2)",
         (&input.name, &input.care),
@@ -157,7 +157,7 @@ pub fn insert_material(conn: &Connection, input: &MaterialInput) -> anyhow::Resu
     Ok(())
 }
 
-pub fn update_material(conn: &Connection, id: i64, input: &MaterialInput) -> anyhow::Result<()> {
+pub fn update_material(conn: &Connection, id: i64, input: &MaterialInput) -> Result<(), db::Error> {
     conn.execute(
         "update materials set name = ?2, care = ?3 where id = ?1",
         (id, &input.name, &input.care),
@@ -166,6 +166,6 @@ pub fn update_material(conn: &Connection, id: i64, input: &MaterialInput) -> any
     Ok(())
 }
 
-pub fn delete_material(conn: &Connection, id: i64) -> anyhow::Result<usize> {
+pub fn delete_material(conn: &Connection, id: i64) -> Result<usize, db::Error> {
     Ok(conn.execute("delete from materials where id = ?1", (id,))?)
 }

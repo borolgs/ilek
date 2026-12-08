@@ -83,11 +83,11 @@ async fn load(search: &SearchProducts) -> anyhow::Result<Page<Product, After<i64
         after: search.after.clone(),
     };
 
-    ctx()
+    Ok(ctx()
         .db
         .call(move |conn| search_products(conn, &query))
         .await
-        .inspect_err(|err| tracing::error!("search products: {err:#}"))
+        .inspect_err(|err| tracing::error!("search products: {err:#}"))?)
 }
 
 fn products_search_form(search: &SearchProducts) -> Markup {

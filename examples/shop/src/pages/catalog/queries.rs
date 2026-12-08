@@ -1,5 +1,5 @@
 use ilek::{After, Page};
-use rusqlite::{Connection, OptionalExtension, Row};
+use ilek_kit::db::{self, Connection, OptionalExtension, Row, rusqlite};
 
 use crate::models::{Category, ProductSort};
 
@@ -44,7 +44,7 @@ fn product(row: &Row) -> rusqlite::Result<Product> {
 pub fn search_products(
     conn: &Connection,
     query: &ProductQuery,
-) -> anyhow::Result<Page<Product, After<i64>>> {
+) -> Result<Page<Product, After<i64>>, db::Error> {
     let pattern = query
         .q
         .trim()
@@ -93,7 +93,7 @@ pub fn search_products(
     Ok(page.map(|(product, _)| product))
 }
 
-pub fn product_by_slug(conn: &Connection, slug: &str) -> anyhow::Result<Option<Product>> {
+pub fn product_by_slug(conn: &Connection, slug: &str) -> Result<Option<Product>, db::Error> {
     let product = conn
         .query_row(
             &format!("select {PRODUCT_COLUMNS} from products where slug = ?1"),
@@ -105,7 +105,7 @@ pub fn product_by_slug(conn: &Connection, slug: &str) -> anyhow::Result<Option<P
     Ok(product)
 }
 
-pub fn product_materials(conn: &Connection, product_id: i64) -> anyhow::Result<Vec<Material>> {
+pub fn product_materials(conn: &Connection, product_id: i64) -> Result<Vec<Material>, db::Error> {
     let mut stmt = conn.prepare(
         "select name, care from materials
              where id in (select material_id from product_materials where product_id = ?1)
