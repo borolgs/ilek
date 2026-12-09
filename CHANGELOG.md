@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `ilek-kit` crate with a cloneable async SQLite handle, application
+  migrations, and a `tower-sessions` store sharing the same connection.
+  `db::migrate` initializes session storage when `sessions` is enabled.
+  The crate isn't published yet.
+
 ## 0.5.0 - 2026-12-02
 
 The library becomes `ilek`, with `ilek-macros` and `ilek-bundler` as its

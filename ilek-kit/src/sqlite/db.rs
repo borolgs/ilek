@@ -10,17 +10,17 @@ use rusqlite::functions::FunctionFlags;
 pub use rusqlite_migration::{M, Migrations};
 use tokio::sync::oneshot;
 
-#[cfg(test)]
-mod tests;
-
 type Call = Box<dyn FnOnce(&mut Connection) -> ControlFlow<()> + Send>;
 
+/// SQLite setup and execution errors.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("sqlite error: {0}")]
     Sqlite(#[from] rusqlite::Error),
     #[error("migration failed: {0}")]
     Migration(#[from] rusqlite_migration::Error),
+    /// Submission failed or the reply was lost. A submitted write may have run;
+    /// this error alone isn't a reason to retry it.
     #[error("the sqlite connection thread has stopped")]
     Closed,
     #[error("the sqlite call panicked")]
@@ -29,6 +29,13 @@ pub enum Error {
     TransactionLeftOpen,
 }
 
+/// Cloneable async handle to one SQLite connection on a dedicated thread.
+///
+/// Clones share the connection and execute calls one at a time. Keep network
+/// requests and other slow work outside closures submitted to this handle.
+///
+/// Dropping the last handle lets queued work drain and the thread exit, but
+/// doesn't wait for completion. Explicit close/join isn't implemented yet.
 #[derive(Debug, Clone)]
 pub struct Db {
     tx: mpsc::Sender<Call>,
@@ -40,8 +47,7 @@ impl Db {
     /// `init` runs synchronously on the calling thread, before any calls can
     /// reach the connection. Use this during application startup.
     ///
-    /// `open_*` convenience constructors are planned. For now, open the
-    /// connection yourself and configure it in `init`:
+    /// Open the connection yourself and configure it in `init`:
     ///
     /// ```
     /// use ilek_kit::db::{self, Connection, Db, M, Migrations};
@@ -83,6 +89,9 @@ impl Db {
     }
 
     /// Runs `f` on the DB thread without an implicit transaction.
+    ///
+    /// Autocommitted writes aren't undone if `f` later returns an error.
+    /// For atomic work, create and finish a transaction inside one call.
     ///
     /// Rolls back left-open transactions before replying, turning `Ok` into
     /// [`Error::TransactionLeftOpen`]. Failed cleanup stops the executor.
@@ -158,9 +167,18 @@ impl Db {
     }
 }
 
-/// Applies pending migrations up to the latest version in `migrations`.
+/// Applies application migrations and initializes enabled kit schemas.
+///
+/// Pass a nonempty, append-only list of application migrations during startup.
+/// With `sessions`, this also creates the session table and expiry index after
+/// application migrations. Session setup is idempotent and doesn't advance
+/// the application's `user_version`.
 pub fn migrate(conn: &mut Connection, migrations: &Migrations) -> Result<(), Error> {
     migrations.to_latest(conn)?;
+
+    #[cfg(feature = "sessions")]
+    conn.execute_batch(super::sessions::SCHEMA)?;
+
     Ok(())
 }
 

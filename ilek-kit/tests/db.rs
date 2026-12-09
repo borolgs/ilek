@@ -1,14 +1,21 @@
+#![cfg(feature = "sqlite")]
+
 use std::{
     future::{Future, poll_fn},
     pin::Pin,
+    sync::mpsc,
     task::Poll,
     time::Duration,
 };
 
-use rusqlite::hooks::{AuthAction, AuthContext, Authorization, TransactionOperation};
-use tokio::time::timeout;
-
-use super::*;
+use ilek_kit::db::{
+    Connection, Db, Error,
+    rusqlite::{
+        self,
+        hooks::{AuthAction, AuthContext, Authorization, TransactionOperation},
+    },
+};
+use tokio::{sync::oneshot, time::timeout};
 
 const TEST_TIMEOUT: Duration = Duration::from_secs(10);
 
