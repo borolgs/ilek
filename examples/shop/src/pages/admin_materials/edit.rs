@@ -8,6 +8,7 @@ use ilek::{
     partial,
     ui::basecoatui::{Drawer, Slots},
 };
+use ilek_kit::db;
 
 use crate::{
     pages::{
@@ -71,6 +72,13 @@ pub async fn edit_material(EditMaterialPath { id }: EditMaterialPath) -> Respons
     }
 }
 
+#[derive(derive_more::From)]
+enum CreateMaterialError {
+    NameTaken,
+    #[from(db::Error, db::rusqlite::Error)]
+    Db(db::Error),
+}
+
 pub async fn create_material(form: CreateMaterial) -> HxPartialResponse {
     let input = match form.validate() {
         Ok(input) => input,
@@ -84,31 +92,31 @@ pub async fn create_material(form: CreateMaterial) -> HxPartialResponse {
 
     let created = ctx()
         .db
-        .call(move |conn| {
+        .call_as(move |conn| {
             let tx = conn.transaction()?;
 
             if queries::name_taken(&tx, &input.name, None)? {
-                return Ok(Err("That name is taken."));
+                return Err(CreateMaterialError::NameTaken);
             }
             queries::insert_material(&tx, &input)?;
 
             tx.commit()?;
 
-            Ok(Ok(()))
+            Ok(())
         })
         .await;
 
     match created {
-        Ok(Ok(())) => partial! {
+        Ok(()) => partial! {
             DRAWER.close(),
             MATERIALS.refresh(),
             TOASTER.success("Added", "Products can pick it now."),
         },
-        Ok(Err(message)) => partial! {
+        Err(CreateMaterialError::NameTaken) => partial! {
             StatusCode::UNPROCESSABLE_ENTITY,
-            material_form_error(message),
+            material_form_error("That name is taken."),
         },
-        Err(err) => {
+        Err(CreateMaterialError::Db(err)) => {
             tracing::error!("create material: {err:#}");
 
             partial! {
@@ -279,5 +287,57 @@ fn material_form_error(message: &str) -> Markup {
             h3 { "That didn't go through" }
             section { p { (message) } }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ilek::testing;
+
+    use super::*;
+    use crate::{db::open_in_memory, state::Ctx};
+
+    #[tokio::test]
+    async fn create_material_rejects_case_insensitive_duplicates() {
+        let db = open_in_memory();
+        let ctx = Ctx { db: db.clone() };
+        let name = "Test material";
+
+        let response = ctx
+            .clone()
+            .scope(create_material(CreateMaterial {
+                name: name.into(),
+                care: String::new(),
+            }))
+            .await
+            .into_response();
+        assert_eq!(response.status(), StatusCode::OK);
+
+        let response = ctx
+            .scope(create_material(CreateMaterial {
+                name: name.to_uppercase(),
+                care: String::new(),
+            }))
+            .await
+            .into_response();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(
+            testing::text(response)
+                .await
+                .contains("That name is taken.")
+        );
+
+        let count = db
+            .call(move |conn| {
+                assert!(conn.is_autocommit());
+                Ok(conn.query_row(
+                    "SELECT count(*) FROM materials WHERE name = ?1 COLLATE NOCASE",
+                    [name],
+                    |row| row.get::<_, i64>(0),
+                )?)
+            })
+            .await
+            .expect("count materials after rejection");
+        assert_eq!(count, 1);
     }
 }

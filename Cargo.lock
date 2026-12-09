@@ -579,6 +579,7 @@ version = "0.5.0"
 name = "ilek-kit"
 version = "0.5.0"
 dependencies = [
+ "derive_more",
  "honker-core",
  "rusqlite",
  "rusqlite_migration",
@@ -1163,6 +1164,7 @@ dependencies = [
  "anyhow",
  "axum",
  "axum-extra",
+ "derive_more",
  "ilek",
  "ilek-kit",
  "maud",

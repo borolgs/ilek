@@ -1,4 +1,5 @@
 use std::{
+    ops::ControlFlow,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::mpsc,
     thread,
@@ -9,7 +10,10 @@ use rusqlite::functions::FunctionFlags;
 pub use rusqlite_migration::{M, Migrations};
 use tokio::sync::oneshot;
 
-type Call = Box<dyn FnOnce(&mut Connection) + Send>;
+#[cfg(test)]
+mod tests;
+
+type Call = Box<dyn FnOnce(&mut Connection) -> ControlFlow<()> + Send>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -17,8 +21,12 @@ pub enum Error {
     Sqlite(#[from] rusqlite::Error),
     #[error("migration failed: {0}")]
     Migration(#[from] rusqlite_migration::Error),
-    #[error("{0}")]
-    ConnectionThread(String),
+    #[error("the sqlite connection thread has stopped")]
+    Closed,
+    #[error("the sqlite call panicked")]
+    Panicked,
+    #[error("the sqlite call left a transaction open")]
+    TransactionLeftOpen,
 }
 
 #[derive(Debug, Clone)]
@@ -65,10 +73,8 @@ impl Db {
 
         thread::spawn(move || {
             while let Ok(call) = rx.recv() {
-                if catch_unwind(AssertUnwindSafe(|| call(&mut conn))).is_err()
-                    && !conn.is_autocommit()
-                {
-                    let _ = conn.execute_batch("ROLLBACK");
+                if call(&mut conn).is_break() {
+                    break;
                 }
             }
         });
@@ -76,23 +82,79 @@ impl Db {
         Self { tx }
     }
 
-    /// Run `f` on the connection thread and wait for its result.
+    /// Runs `f` on the DB thread without an implicit transaction.
+    ///
+    /// Rolls back left-open transactions before replying, turning `Ok` into
+    /// [`Error::TransactionLeftOpen`]. Failed cleanup stops the executor.
+    /// Dropping the future doesn't cancel submitted work.
+    /// Use [`Self::call_as`] to return your own error type from `f`.
     pub async fn call<F, R>(&self, f: F) -> Result<R, Error>
     where
         F: FnOnce(&mut Connection) -> Result<R, Error> + Send + 'static,
         R: Send + 'static,
     {
+        self.call_as(f).await
+    }
+
+    /// Like [`Self::call`], with application errors that implement `From<Error>`.
+    ///
+    /// ```
+    /// use ilek_kit::db;
+    ///
+    /// #[derive(derive_more::From)]
+    /// enum AppError {
+    ///     NameTaken,
+    ///     #[from(db::Error, db::rusqlite::Error)]
+    ///     Db(db::Error),
+    /// }
+    ///
+    /// # #[tokio::main(flavor = "current_thread")]
+    /// # async fn main() {
+    /// # let db = db::Db::new(db::Connection::open_in_memory().unwrap(), Ok).unwrap();
+    /// let result: Result<(), AppError> =
+    ///     db.call_as(|_| Err(AppError::NameTaken)).await;
+    /// assert!(matches!(result, Err(AppError::NameTaken)));
+    /// # }
+    /// ```
+    pub async fn call_as<F, R, E>(&self, f: F) -> Result<R, E>
+    where
+        F: FnOnce(&mut Connection) -> Result<R, E> + Send + 'static,
+        R: Send + 'static,
+        E: From<Error> + Send + 'static,
+    {
         let (tx, rx) = oneshot::channel();
 
         self.tx
             .send(Box::new(move |conn| {
-                let _ = tx.send(f(conn));
-            }))
-            .map_err(|_| Error::ConnectionThread("db connection thread has stopped".into()))?;
+                let result = catch_unwind(AssertUnwindSafe(|| f(conn)))
+                    .unwrap_or_else(|_| Err(Error::Panicked.into()));
 
-        rx.await.map_err(|_| {
-            Error::ConnectionThread("db call panicked on the connection thread".into())
-        })?
+                let mut next = ControlFlow::Continue(());
+
+                let result = if conn.is_autocommit() {
+                    result
+                } else {
+                    match conn.execute_batch("ROLLBACK") {
+                        Ok(()) if conn.is_autocommit() => {
+                            result.and_then(|_| Err(Error::TransactionLeftOpen.into()))
+                        }
+                        Ok(()) => {
+                            next = ControlFlow::Break(());
+                            Err(Error::TransactionLeftOpen.into())
+                        }
+                        Err(error) => {
+                            next = ControlFlow::Break(());
+                            Err(Error::Sqlite(error).into())
+                        }
+                    }
+                };
+
+                let _ = tx.send(result);
+                next
+            }))
+            .map_err(|_| Error::Closed)?;
+
+        rx.await.map_err(|_| Error::Closed)?
     }
 }
 
