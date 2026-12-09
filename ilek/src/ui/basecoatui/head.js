@@ -47,7 +47,10 @@ function hostToaster(dialog) {
     return;
   }
 
-  for (const toast of toaster.children) toast.style.animation = 'none';
+  for (const toast of toaster.querySelectorAll(':scope > .toast')) {
+    if (toast.getAttribute('aria-hidden') === 'true') toast.remove();
+    else toast.style.animation = 'none';
+  }
   host.append(toaster);
   promoteToaster(true);
 }
