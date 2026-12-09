@@ -15,7 +15,7 @@ use crate::{
         catalog::{
             queries::{Product, ProductQuery, search_products},
             routes::SearchCatalog,
-            ui::{CATALOG, DETAIL},
+            ui::CATALOG,
         },
         shared::TOASTER,
     },
@@ -32,7 +32,6 @@ pub async fn catalog_index(search: SearchCatalog) -> Markup {
     html! {
         (catalog_search_form(&search))
         (CATALOG.view(&search, page))
-        (DETAIL.shell())
     }
 }
 
@@ -121,7 +120,7 @@ mod tests {
             ..Default::default()
         };
 
-        let response = Ctx { db }.scope(catalog_search(query)).await;
+        let response = Ctx::for_test(db).scope(catalog_search(query)).await;
 
         let doc = testing::html(response).await;
 

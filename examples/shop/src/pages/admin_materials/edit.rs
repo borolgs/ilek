@@ -300,7 +300,7 @@ mod tests {
     #[tokio::test]
     async fn create_material_rejects_case_insensitive_duplicates() {
         let db = open_in_memory();
-        let ctx = Ctx { db: db.clone() };
+        let ctx = Ctx::for_test(db.clone());
         let name = "Test material";
 
         let response = ctx

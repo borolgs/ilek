@@ -8,6 +8,8 @@
   migrations, and a `tower-sessions` store sharing the same connection.
   `db::migrate` initializes session storage when `sessions` is enabled.
   The crate isn't published yet.
+- Session-backed cart in `examples/shop`, with add, quantity update, remove,
+  and clear actions.
 
 ## 0.5.0 - 2026-12-02
 

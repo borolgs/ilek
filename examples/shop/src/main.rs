@@ -2,6 +2,7 @@ use std::sync::LazyLock;
 
 use axum::{Router, middleware};
 use ilek::agent::Skill;
+use ilek_kit::sessions::{SessionManagerLayer, SqliteStore, cookie::Key};
 
 use crate::{
     db::open_in_memory,
@@ -18,8 +19,9 @@ const ADDR: &str = "127.0.0.1:4005";
 /// Every page's head carries it; the router serves it at `/llms.txt`.
 static SKILL: LazyLock<Skill> = LazyLock::new(|| {
     Skill::new(
-        "A shop: the catalog at GET /, product admin at GET /admin/products, \
-         material admin at GET /admin/materials. No login. A product's materials is \
+        "A shop: the catalog at GET /, the cart drawer at GET /cart, product admin at GET /admin/products, \
+         material admin at GET /admin/materials. No login. Keep cookies between requests \
+         (curl -b cookies.txt -c cookies.txt) to keep the same cart. A product's materials is \
          one field holding a JSON array, [{\"value\": \"<id>\", \"label\": \"<name>\"}], \
          ids and names from POST /admin/materials/options.",
     )
@@ -35,6 +37,10 @@ async fn main() {
     tracing_subscriber::fmt::init();
 
     let db = open_in_memory();
+    let sessions = SessionManagerLayer::new(SqliteStore::new(db.clone()))
+        .with_name("shop.session")
+        .with_secure(false)
+        .with_signed(Key::generate());
 
     let state = AppState { db };
 
@@ -48,13 +54,15 @@ async fn main() {
             state.clone(),
             Ctx::middleware,
         ))
+        .layer(sessions)
         .with_state(state);
 
-    let listener = tokio::net::TcpListener::bind(ADDR)
+    let addr = std::env::var("SHOP_ADDR").unwrap_or_else(|_| ADDR.to_owned());
+    let listener = tokio::net::TcpListener::bind(&addr)
         .await
-        .unwrap_or_else(|e| panic!("failed to bind {ADDR}: {e}"));
+        .unwrap_or_else(|e| panic!("failed to bind {addr}: {e}"));
 
-    tracing::info!("listening on http://{ADDR}/");
+    tracing::info!("listening on http://{addr}/");
 
     axum::serve(listener, router).await.expect("server error");
 }

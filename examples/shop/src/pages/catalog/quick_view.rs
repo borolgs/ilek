@@ -13,7 +13,7 @@ use crate::{
         catalog::{
             queries::{Material, Product, product_by_slug, product_materials},
             routes::QuickViewPath,
-            ui::{ArtSize, DETAIL, art},
+            ui::{ArtSize, DETAIL, add_to_cart_button, art},
         },
         shared::{TOASTER, price},
     },
@@ -49,6 +49,7 @@ pub async fn quick_view(QuickViewPath { slug }: QuickViewPath) -> Response {
                 } @else {
                     span.badge data-variant="outline" { "Sold out" }
                 }
+                (add_to_cart_button(product.id, product.in_stock))
                 (close_button())
             })
             .into_response(),

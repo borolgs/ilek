@@ -1,5 +1,5 @@
 use ilek::{
-    Paged, SyncStrategy,
+    Paged, SyncStrategy, fragment,
     maud::{Markup, html},
     ui::basecoatui::Drawer,
 };
@@ -8,19 +8,20 @@ use crate::{
     models::Category,
     pages::{
         catalog::{
-            queries::Product,
+            cart::{AddToCart, AdjustQuantity, CartPath, ClearCart, RemoveItem},
+            queries::{Cart, MAX_CART_QUANTITY, Product},
             routes::{QuickViewPath, SearchCatalog},
         },
         shared::price,
     },
 };
 
-pub const DETAIL: Drawer = Drawer::new("catalog-detail").content_class("px-4 pb-4");
+pub use crate::pages::shared::DETAIL;
 
 pub const CATALOG: Paged<SearchCatalog, Product> = Paged::new("catalog-grid", card)
     .list(|id, _, rows| {
         html! {
-            ul id=(id) class="mt-6 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4" {
+            ul id=(id) class="mt-6 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" {
                 (rows)
             }
         }
@@ -84,6 +85,13 @@ fn card(product: &Product, _: &SearchCatalog) -> Markup {
                 {
                     "Quick view"
                 }
+                button.btn type="button" data-size="sm" disabled[!product.in_stock]
+                    aria-label=(format!("Add {} to cart", product.name))
+                    hx-action=(AddToCart::action().id(product.id).hx().target(DETAIL))
+                    hx-sync=(SyncStrategy::QueueAll.on("body"))
+                {
+                    "Add"
+                }
             }
         }
     }
@@ -143,6 +151,115 @@ pub fn art(category: Category, size: ArtSize) -> Markup {
                         path d="M10 11c2.5 1 5 1 8 0M10 14.5c2.5 1 5 1 8 0" {}
                     }
                 }
+            }
+        }
+    }
+}
+
+pub fn cart_button(count: i64) -> Markup {
+    html! {
+        button.btn type="button" data-variant="outline" data-size="sm"
+            aria-haspopup="dialog" hx-get=(CartPath)
+            hx-sync=(SyncStrategy::QueueAll.on("body"))
+        {
+            "Cart"
+            (cart_badge(count))
+        }
+    }
+}
+
+#[fragment("badge")]
+pub fn cart_badge(count: i64) -> Markup {
+    html! {
+        span id=(Self) class="badge empty:hidden" aria-live="polite" {
+            @if count > 0 { (count) }
+        }
+    }
+}
+
+pub fn add_to_cart_button(id: i64, in_stock: bool) -> Markup {
+    html! {
+        button.btn type="button" disabled[!in_stock]
+            hx-action=(AddToCart::action().id(id).hx().target(DETAIL))
+            hx-sync=(SyncStrategy::QueueAll.on("body"))
+        {
+            "Add to cart"
+        }
+    }
+}
+
+pub fn cart_header() -> Markup {
+    html! {
+        h2 { "Your cart" }
+        p { "Saved for this browser session." }
+    }
+}
+
+pub fn cart_lines(cart: &Cart) -> Markup {
+    html! {
+        div aria-label="Cart items" "hx-sync:inherited"=(SyncStrategy::QueueAll.on("body")) {
+            @if cart.items.is_empty() {
+                div class="py-16 text-center" {
+                    p class="font-medium" { "Your cart is empty." }
+                    p class="mt-2 text-sm text-muted-foreground" { "Pick something from the shelf." }
+                }
+            } @else {
+                ul class="divide-y" {
+                    @for item in &cart.items {
+                        li class="grid gap-3 py-5 first:pt-0 last:pb-0" data-product-id=(item.id) {
+                            div class="flex items-baseline justify-between gap-4" {
+                                h3 class="min-w-0 font-medium" { (item.name) }
+                                span class="shrink-0 font-medium tabular-nums" { (price(item.subtotal_cents)) }
+                            }
+                            @if !item.in_stock {
+                                span class="badge w-fit" data-variant="secondary" { "Sold out" }
+                            }
+                            div class="flex flex-wrap items-center gap-1" {
+                                @if item.qty == 1 {
+                                    button.btn type="button" data-variant="outline" data-size="sm"
+                                        aria-label=(format!("Remove {}", item.name))
+                                        hx-action=(RemoveItem::action().id(item.id).hx().target(DETAIL))
+                                    { "Remove" }
+                                } @else {
+                                    button.btn type="button" data-variant="outline" data-size="icon-sm"
+                                        id=(format!("cart-decrease-{}", item.id))
+                                        aria-label=(format!("One less {}", item.name))
+                                        hx-action=(AdjustQuantity::action().id(item.id).delta(-1).hx().target(DETAIL))
+                                    { "−" }
+                                }
+                                output class="w-8 text-center text-sm tabular-nums" aria-live="polite"
+                                    aria-label=(format!("Quantity for {}", item.name)) { (item.qty) }
+                                button.btn type="button" data-variant="outline" data-size="icon-sm"
+                                    id=(format!("cart-increase-{}", item.id))
+                                    aria-label=(format!("One more {}", item.name))
+                                    disabled[item.qty >= MAX_CART_QUANTITY || !item.in_stock]
+                                    hx-action=(AdjustQuantity::action().id(item.id).delta(1).hx().target(DETAIL))
+                                { "+" }
+                                span class="ml-auto pl-2 text-xs text-muted-foreground" { (price(item.price_cents)) " each" }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn cart_footer(cart: &Cart) -> Markup {
+    html! {
+        @if !cart.items.is_empty() {
+            p class="flex items-center justify-between text-lg font-semibold" {
+                span { "Total" }
+                span class="tabular-nums" { (price(cart.total_cents)) }
+            }
+            p class="text-xs text-muted-foreground" { "Demo only — no checkout." }
+        }
+        div class="flex gap-2" {
+            button class="btn flex-1" type="button" onclick=(Drawer::cancel()) { "Keep browsing" }
+            @if !cart.items.is_empty() {
+                button.btn type="button" data-variant="ghost"
+                    hx-action=(ClearCart::action().hx().target(DETAIL)) hx-sync=(SyncStrategy::QueueAll.on("body"))
+                { "Clear cart" }
             }
         }
     }

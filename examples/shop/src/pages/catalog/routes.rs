@@ -3,7 +3,7 @@ use ilek::{After, RouterExt, action, route};
 
 use crate::{
     models::{Category, ProductSort},
-    pages::catalog::{list, page, quick_view},
+    pages::catalog::{cart, list, page, quick_view},
     state::AppState,
 };
 
@@ -12,11 +12,18 @@ pub fn router() -> Router<AppState> {
         .view(page::catalog)
         .action(list::catalog_search)
         .view(quick_view::quick_view)
+        .merge(cart::router())
 }
 
 /// The page's actions for the root skill in `main.rs`.
 pub fn actions() -> String {
-    ilek::skill![SearchCatalog]
+    ilek::skill![
+        SearchCatalog,
+        cart::AddToCart,
+        cart::AdjustQuantity,
+        cart::RemoveItem,
+        cart::ClearCart,
+    ]
 }
 
 #[route("/")]

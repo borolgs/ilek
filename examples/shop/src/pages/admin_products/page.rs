@@ -1,3 +1,4 @@
+use axum::http::StatusCode;
 use axum_extra::extract::Query;
 use ilek::maud::{Markup, html};
 
@@ -6,10 +7,13 @@ use crate::pages::{
         list::products_index,
         routes::{ProductsPath, SearchProducts},
     },
-    shared::layout,
+    shared::{layout, page_error},
 };
 
-pub async fn products(_: ProductsPath, Query(search): Query<SearchProducts>) -> Markup {
+pub async fn products(
+    _: ProductsPath,
+    Query(search): Query<SearchProducts>,
+) -> Result<Markup, (StatusCode, &'static str)> {
     layout(
         "Products",
         html! { (ilek::assets!()) },
@@ -22,4 +26,6 @@ pub async fn products(_: ProductsPath, Query(search): Query<SearchProducts>) -> 
             (products_index(search).await)
         },
     )
+    .await
+    .map_err(page_error)
 }
