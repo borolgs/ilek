@@ -12,6 +12,10 @@
   The crate isn't published yet.
 - Session-backed cart in `examples/shop`, with add, quantity update, remove,
   and clear actions.
+- Added `testing::action_request` and `testing::with_cookies` for typed form
+  POSTs and response-cookie replay, behind the `testing` feature.
+- Added the `Action` trait, implemented by `#[action]`, carrying the defining
+  app's base path for request construction.
 
 ## 0.5.0 - 2026-12-02
 

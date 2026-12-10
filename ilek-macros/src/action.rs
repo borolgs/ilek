@@ -331,6 +331,10 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> TokenStream {
             const PATH: &'static str =  <#action_path_ident as ::axum_extra::routing::TypedPath>::PATH;
         }
 
+        impl ::ilek::Action for #action_ident {
+            const BASE_PATH: &'static str = ::ilek::base_path!();
+        }
+
         impl ::std::fmt::Display for #action_ident {
             fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
                 ::std::fmt::Display::fmt(&#action_path_ident, f)
@@ -376,7 +380,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> TokenStream {
                     ::ilek::HxAction::new(
                         <#action_path_ident as ::axum_extra::routing::TypedPath>::PATH,
                     )
-                    .base(::ilek::base_path!()),
+                    .base(<Self as ::ilek::Action>::BASE_PATH),
                 )
             }
 

@@ -18,7 +18,7 @@
 //! | access an extractor anywhere in a request | [`#[derive(ReqCtx)]`](derive@ReqCtx) |
 //! | provide HTTP instructions for agents | `ilek::agent::Skill` and `ilek::skill!`, behind the `agent` feature |
 //! | render Basecoat toasts, drawers, dialogs and comboboxes | [`ui`], behind the `basecoatui` feature |
-//! | inspect response bodies in tests | `ilek::testing`, behind the `testing` feature |
+//! | build test requests and inspect response bodies | `ilek::testing`, behind the `testing` feature |
 //!
 //! ## Re-exports
 //!
@@ -92,7 +92,7 @@ pub mod markers {
     pub use crate::partial::{Empty, Filled, HasMain, NoMain};
 }
 
-pub use action::{HxAction, HxSync, SyncStrategy};
+pub use action::{Action, HxAction, HxSync, SyncStrategy};
 
 #[doc(hidden)]
 pub mod __private {

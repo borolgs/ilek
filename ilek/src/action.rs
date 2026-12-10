@@ -4,13 +4,26 @@ use axum::{
     extract::{FromRequest, Request},
     http::{HeaderValue, header::CONTENT_TYPE},
 };
-use axum_extra::extract::{Form, FormRejection};
+use axum_extra::{
+    extract::{Form, FormRejection},
+    routing::TypedPath,
+};
 use maud::{Escaper, Render};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Map, Value};
 
 use crate::Selector;
 use crate::hx::SwapOption;
+
+/// A typed POST form and the base path of the app that defines it.
+///
+/// Implemented by [`#[action]`](macro@crate::action). The route and fields come
+/// from `TypedPath` and `Serialize`; the base path is captured in the defining
+/// crate, not in ilek or the test that sends the request.
+pub trait Action: TypedPath + Serialize {
+    /// The app's normalized [`base_path!`](crate::base_path).
+    const BASE_PATH: &'static str;
+}
 
 /// Attributes for an htmx action request.
 ///

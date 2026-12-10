@@ -739,6 +739,7 @@ dependencies = [
  "serde_html_form",
  "serde_json",
  "strum",
+ "thiserror",
  "tokio",
  "tower",
  "trybuild",
