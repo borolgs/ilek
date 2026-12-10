@@ -27,6 +27,10 @@ pub enum Error {
     Panicked,
     #[error("the sqlite call left a transaction open")]
     TransactionLeftOpen,
+    /// A testing reset requires a connection with no active transaction.
+    #[cfg(feature = "testing")]
+    #[error("cannot reset the database inside a transaction")]
+    ResetInTransaction,
 }
 
 /// Cloneable async handle to one SQLite connection on a dedicated thread.

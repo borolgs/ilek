@@ -85,6 +85,37 @@ async fn expired_records_are_hidden_and_deleted() {
     assert_eq!(store.load(&live.id).await.unwrap(), Some(live));
 }
 
+#[cfg(feature = "testing")]
+#[tokio::test]
+async fn reset_clears_sessions_and_keeps_the_existing_store_usable() {
+    let (db, store) = create_store(Connection::open_in_memory().unwrap());
+    let mut previous = record();
+    store.create(&mut previous).await.unwrap();
+
+    db.call(|conn| {
+        conn.execute_batch("CREATE TEMP TABLE pragma_table_list (name, type, schema)")?;
+        let migrations = db::Migrations::new(vec![db::M::up(
+            "CREATE TABLE IF NOT EXISTS app (id INTEGER PRIMARY KEY)",
+        )]);
+        db::reset(conn, &migrations)?;
+        let index_exists: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema
+             WHERE type = 'index' AND name = 'tower_sessions_expiry_date_idx')",
+            [],
+            |row| row.get(0),
+        )?;
+        assert!(index_exists);
+        Ok(())
+    })
+    .await
+    .unwrap();
+
+    assert_eq!(store.load(&previous.id).await.unwrap(), None);
+    let mut next = record();
+    store.create(&mut next).await.unwrap();
+    assert_eq!(store.load(&next.id).await.unwrap(), Some(next));
+}
+
 #[tokio::test]
 async fn loads_an_upstream_row_after_migration() {
     let conn = Connection::open_in_memory().unwrap();

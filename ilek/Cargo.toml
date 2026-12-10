@@ -22,7 +22,7 @@ all-features = true
 agent = ["dep:strum", "ilek-macros/agent"]
 basecoatui = []
 kit = ["dep:ilek-kit"]
-testing = ["dep:scraper"]
+testing = ["dep:scraper", "ilek-kit?/testing"]
 
 [dependencies]
 ilek-macros = { path = "../ilek-macros", version = "0.5.0" }

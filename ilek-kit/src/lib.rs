@@ -10,6 +10,9 @@
 //!
 //! Both features are enabled by default. Use `default-features = false` to
 //! select them independently.
+//!
+//! The opt-in `testing` feature adds `db::reset` when `sqlite` is enabled.
+//! It doesn't change database startup or start background tasks.
 
 #[cfg(feature = "sqlite")]
 mod sqlite;
@@ -35,6 +38,9 @@ pub mod db {
 
     #[cfg(feature = "sqlite")]
     pub use rusqlite::{self, OptionalExtension, Row, ToSql, types};
+
+    #[cfg(all(feature = "sqlite", feature = "testing"))]
+    pub use sqlite::reset;
 
     #[cfg(feature = "sqlite")]
     pub use sqlite::{

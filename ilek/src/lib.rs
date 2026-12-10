@@ -37,6 +37,8 @@
 //!
 //! The `kit` feature re-exports the SQLite and session helpers from `ilek-kit`
 //! as `ilek::db` and `ilek::sessions`. This feature is disabled by default.
+//! Enable `testing` alongside `kit` for `ilek::db::reset`; `testing` alone
+//! doesn't enable the kit.
 
 #![warn(missing_docs)]
 
