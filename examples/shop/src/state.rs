@@ -1,6 +1,5 @@
 use axum::extract::{FromRef, FromRequestParts, State};
-use ilek::ReqCtx;
-use ilek_kit::{db::Db, sessions::Session};
+use ilek::{ReqCtx, db::Db, sessions::Session};
 
 #[derive(FromRef, Clone)]
 pub struct AppState {
@@ -20,7 +19,7 @@ impl Ctx {
     pub fn for_test(db: Db) -> Self {
         let session = Session::new(
             None,
-            std::sync::Arc::new(ilek_kit::sessions::SqliteStore::new(db.clone())),
+            std::sync::Arc::new(ilek::sessions::SqliteStore::new(db.clone())),
             None,
         );
         Self { db, session }

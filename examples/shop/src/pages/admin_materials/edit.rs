@@ -3,12 +3,11 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use ilek::{
-    HxPartialResponse, fragment,
+    HxPartialResponse, db, fragment,
     maud::{Markup, html},
     partial,
     ui::basecoatui::{Drawer, Slots},
 };
-use ilek_kit::db;
 
 use crate::{
     pages::{

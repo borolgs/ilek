@@ -3,9 +3,9 @@ use ilek::{
     HxPartialResponse, RouterExt, Selector, SyncStrategy, action,
     maud::html,
     partial, route,
+    sessions::session::Id,
     ui::basecoatui::{Action, Category, Toast},
 };
-use ilek_kit::sessions::session::Id;
 
 use super::{
     queries::{self, Cart},

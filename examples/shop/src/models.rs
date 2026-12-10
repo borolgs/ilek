@@ -1,4 +1,4 @@
-use ilek_kit::db::{
+use ilek::db::{
     ToSql, rusqlite,
     types::{FromSql, FromSqlError, FromSqlResult, ToSqlOutput, ValueRef},
 };

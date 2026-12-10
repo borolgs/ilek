@@ -21,11 +21,13 @@ all-features = true
 [features]
 agent = ["dep:strum", "ilek-macros/agent"]
 basecoatui = []
+kit = ["dep:ilek-kit"]
 testing = ["dep:scraper"]
 
 [dependencies]
 ilek-macros = { path = "../ilek-macros", version = "0.5.0" }
 ilek-bundler = { path = "../ilek-bundler", version = "0.5.0" }
+ilek-kit = { path = "../ilek-kit", version = "0.5.0", optional = true }
 
 axum-extra = { workspace = true }
 maud = { workspace = true }

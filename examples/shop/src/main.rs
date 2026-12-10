@@ -1,8 +1,10 @@
 use std::sync::LazyLock;
 
 use axum::{Router, middleware};
-use ilek::agent::Skill;
-use ilek_kit::sessions::{SessionManagerLayer, SqliteStore, cookie::Key};
+use ilek::{
+    agent::Skill,
+    sessions::{SessionManagerLayer, SqliteStore, cookie::Key},
+};
 
 use crate::{
     db::open_in_memory,

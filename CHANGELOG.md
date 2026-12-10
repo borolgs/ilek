@@ -6,6 +6,8 @@
 
 - `ilek-kit` crate with a cloneable async SQLite handle, application
   migrations, and a `tower-sessions` store sharing the same connection.
+  Available as `ilek::db` and `ilek::sessions` through ilek's opt-in
+  `kit` feature.
   `db::migrate` initializes session storage when `sessions` is enabled.
   The crate isn't published yet.
 - Session-backed cart in `examples/shop`, with add, quantity update, remove,

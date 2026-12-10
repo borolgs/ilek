@@ -1,6 +1,6 @@
 use std::sync::LazyLock;
 
-pub use ilek_kit::db::{self, Db, M, Migrations};
+pub use ilek::db::{self, Db, M, Migrations};
 
 pub fn open_in_memory() -> Db {
     let conn =

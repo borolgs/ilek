@@ -1,6 +1,8 @@
 use anyhow::Context;
-use ilek::{After, Page};
-use ilek_kit::db::{self, Connection, OptionalExtension, Row, rusqlite};
+use ilek::{
+    After, Page,
+    db::{self, Connection, OptionalExtension, Row, rusqlite},
+};
 
 use crate::models::{Category, ProductSort};
 

@@ -34,6 +34,9 @@
 //!
 //! [`build`] and [`Config`] come from `ilek-bundler`, the `build.rs`
 //! half. To call them, list `ilek` under `[build-dependencies]` as well.
+//!
+//! The `kit` feature re-exports the SQLite and session helpers from `ilek-kit`
+//! as `ilek::db` and `ilek::sessions`. This feature is disabled by default.
 
 #![warn(missing_docs)]
 
@@ -65,6 +68,8 @@ pub use axum_extra::routing;
 pub use href::{Asset, Href};
 pub use id::Id;
 pub use ilek_bundler::{Config, build};
+#[cfg(feature = "kit")]
+pub use ilek_kit::{db, sessions};
 pub use maud;
 pub use paged::{After, Page, Paged, PagedAction};
 pub use query::{HxCurrentQuery, replace_query};
